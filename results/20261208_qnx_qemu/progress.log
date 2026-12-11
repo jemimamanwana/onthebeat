@@ -1,0 +1,24 @@
+== 100_fifo_h0_tick1000000
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+record 100, 300 s from 0 s, policy SCHED_FIFO, 0 hog thread(s), mlockall ok
+beats 368: shocked within window 100.00%, skipped by interlock 0, blocked by signal gate 0, escapes 0
+shocks 368: on_beat 368, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 0
+time to shock (R -> edge, delivered shocks)  p50 9.1 ms  p99 12.3 ms  max 12.3 ms
+== 100_fifo_h4_tick1000000
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+record 100, 300 s from 0 s, policy SCHED_FIFO, 4 hog thread(s), mlockall ok
+beats 368: shocked within window 100.00%, skipped by interlock 0, blocked by signal gate 0, escapes 0
+shocks 368: on_beat 368, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 0
+time to shock (R -> edge, delivered shocks)  p50 9.1 ms  p99 11.9 ms  max 12.1 ms
+== 201_fifo_h0_tick1000000
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+record 201, 300 s from 0 s, policy SCHED_FIFO, 0 hog thread(s), mlockall ok
+beats 439: shocked within window 99.77%, skipped by interlock 0, blocked by signal gate 0, escapes 0
+shocks 438: on_beat 438, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 1
+time to shock (R -> edge, delivered shocks)  p50 3.8 ms  p99 7.1 ms  max 9.0 ms
+== 201_fifo_h4_tick1000000
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+record 201, 300 s from 0 s, policy SCHED_FIFO, 4 hog thread(s), mlockall ok
+beats 439: shocked within window 99.77%, skipped by interlock 0, blocked by signal gate 0, escapes 0
+shocks 438: on_beat 438, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 1
+time to shock (R -> edge, delivered shocks)  p50 3.5 ms  p99 7.1 ms  max 12.8 ms

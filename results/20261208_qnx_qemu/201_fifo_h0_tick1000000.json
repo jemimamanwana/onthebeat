@@ -1,0 +1,30 @@
+{
+  "environment": "QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns",
+  "record": "201",
+  "seconds": 300,
+  "offset_s": 0,
+  "policy": "fifo",
+  "hogs": 0,
+  "limit_ms": 60.0,
+  "mlockall": true,
+  "true_beats": 439,
+  "shockable_pct": 99.772,
+  "inhibited": 0,
+  "gated": 0,
+  "escapes": 0,
+  "verdicts": {
+    "ON_BEAT": 438,
+    "LATE": 0,
+    "VULNERABLE": 0,
+    "EARLY": 0,
+    "SPURIOUS": 0,
+    "MISSED": 1
+  },
+  "shock_delay": {
+    "count": 429,
+    "p50_us": 3846.2,
+    "p99_us": 7054.0,
+    "p999_us": 9019.0,
+    "max_us": 9019.0
+  }
+}

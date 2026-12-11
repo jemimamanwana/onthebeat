@@ -1,0 +1,14 @@
+ml/data/
+build/
+*.o
+__pycache__/
+results/*.csv
+.venv/
+node_modules/
+# Local instructions for the coding assistant; not part of the submission
+CLAUDE.md
+# Linux benchmark outputs are never committed: per the organisers' licence guidance we
+# publish no Linux results and no Linux vs QNX comparison (bench/run_bench.sh writes here)
+results/*_linux/
+results/*_wsl2*/
+results/archive/

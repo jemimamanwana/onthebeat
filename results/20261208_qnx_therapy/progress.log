@@ -1,0 +1,16 @@
+== 201_fifo_h4_tick1000000_Tpi
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+record 201, 300 s from 0 s, policy SCHED_FIFO, 4 hog thread(s), mlockall ok
+beats 439: shocked within window 99.77%, skipped by interlock 0, blocked by signal gate 0, escapes 0
+shocks 438: on_beat 438, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 1
+time to shock (R -> edge, delivered shocks)  p50 3.5 ms  p99 7.1 ms  max 8.5 ms
+therapyd (qnx-msg-pi, separate process, SCHED_RR priority 10 (QNX default)): requests 438, send failed 0, no reply within the window 0, acted during the run 438, acted after the run 0, never acted 0
+== 201_fifo_h4_tick1000000_Tfixed
+environment: QNX SDP 8.0 quick-start image, QEMU 8.2.2 KVM guest (4 vCPU, 2 GB) on WSL2 (Hyper-V), 12th Gen Intel i7-1255U laptop, SCHED_FIFO as root, all 4 vCPUs - nested VM timing, not hardware; clock period 1000000 ns
+WARNING: the run overran; 4 hog(s) stopped on their own deadline
+record 201, 300 s from 0 s, policy SCHED_FIFO, 4 hog thread(s), mlockall ok
+beats 9: shocked within window 0.00%, skipped by interlock 8, blocked by signal gate 0, escapes 0
+the consumer lost 105046 samples to ring overrun: it saw 9 of the 439 annotated beats
+shocks 0: on_beat 0, late 0, VULNERABLE 0, early 0, spurious 0; missed beats 8
+time to shock (R -> edge, delivered shocks)  p50 0.0 ms  p99 0.0 ms  max 0.0 ms
+therapyd (qnx-msg-fixed, separate process, SCHED_RR priority 10 (QNX default)): requests 1, send failed 0, no reply within the window 1, acted during the run 0, acted after the run 0, never acted 1

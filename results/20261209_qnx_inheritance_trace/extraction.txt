@@ -1,0 +1,14 @@
+== on: therapyd pid 3055642, CPU 1
+  FIRE 1 from syncd (priority 62, CPU 0) -> therapyd thread 1 READY at priority 62
+     RUNNING at priority 62 on CPU 1, preempting hog (priority 40); back to RECEIVE (priority while waiting: 62); reply to the sender: yes
+     CPU 1 from the send on: hog (40) -> therapyd (62) -> syncd (62) -> hog (40)
+  FIRE 2 from syncd (priority 62, CPU 0) -> therapyd thread 1 READY at priority 62
+     RUNNING at priority 62 on CPU 1, preempting hog (priority 40); back to RECEIVE (priority while waiting: 62); reply to the sender: yes
+     CPU 1 from the send on: hog (40) -> therapyd (62) -> syncd (62) -> hog (40)
+== off: therapyd pid 3055642, CPU 1
+  FIRE 1 from syncd (priority 62, CPU 0) -> therapyd thread 1 READY at priority 62
+     RUNNING at priority 62 on CPU 1, preempting hog (priority 40); back to RECEIVE (priority while waiting: 62); reply to the sender: yes
+     CPU 1 from the send on: hog (40) -> therapyd (62) -> syncd (62) -> hog (40)
+  FIRE 2 from syncd (priority 62, CPU 0) -> therapyd thread 2 READY at priority 10
+     never RUNNING before the end of the trace. CPU 1 meanwhile ran only: hog (40)
+     CPU 1 from the send on: hog (40)

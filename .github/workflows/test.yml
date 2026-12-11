@@ -1,0 +1,28 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-tests:
+    # The portable C core (detector, alarms, sync interlock, ring, CNN golden test) with
+    # host gcc. The QNX build needs the QNX SDP and is not run here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: make test
+        run: make test
+
+  verify:
+    # CBMC proofs of the shock-decision logic in core/ (docs/VERIFICATION.md), plus a check
+    # that the QNX glue lines the deadline proof models are unchanged.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: install CBMC
+        run: sudo apt-get update && sudo apt-get install -y cbmc
+      - name: make verify
+        run: make verify
+      - name: make mutate
+        run: make mutate

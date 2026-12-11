@@ -1,0 +1,46 @@
+/* Replay-only additions to the dashboard's style.css */
+.rp-banner {
+  background: var(--ink); color: #fff; padding: 0.55rem 1.5rem; font-size: 0.92rem; line-height: 1.4;
+}
+.rp-banner strong { color: #fff; margin-right: 0.35rem; }
+.rp-banner code { background: rgba(255, 255, 255, 0.14); padding: 0 0.3em; border-radius: 3px; font-size: 0.88em; }
+.rp-banner a { color: #cfe0ff; }
+.rp-bar {
+  position: sticky; top: 0; z-index: 30; display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) auto; grid-template-areas: "play track time" "scene scene scene";
+  align-items: center; gap: 0.3rem 0.9rem; padding: 0.55rem 1.5rem 0.5rem;
+  background: var(--card); border-bottom: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(36, 38, 44, 0.06);
+}
+#rp-play { grid-area: play; min-width: 6.5rem; min-height: 2.5rem; font: inherit; font-weight: 700; cursor: pointer;
+  background: var(--pen); color: #fff; border: 0; border-radius: 6px; padding: 0.35rem 0.9rem; }
+#rp-play:disabled { opacity: 0.5; cursor: default; }
+.rp-track { grid-area: track; position: relative; padding-top: 1.35rem; }
+.rp-track input { width: 100%; accent-color: var(--pen); margin: 0; }
+.rp-marks { position: absolute; top: 0; left: 0.5rem; right: 0.5rem; height: 1.3rem; }
+.rp-mark {
+  position: absolute; transform: translateX(-50%); min-width: 1.45rem; height: 1.25rem; padding: 0 0.3rem;
+  font: 600 0.75rem var(--face); border: 1px solid var(--rule); border-radius: 4px; background: #fff;
+  color: var(--ink); cursor: pointer; line-height: 1;
+}
+.rp-mark::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 0.45rem; background: var(--ink-soft); }
+.rp-mark.now { background: var(--pen); color: #fff; border-color: var(--pen); }
+.rp-time { grid-area: time; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; }
+.rp-scene { grid-area: scene; margin: 0; font-weight: 600; min-height: 1.4em; }
+#rp-play:focus-visible, .rp-mark:focus-visible, .rp-track input:focus-visible, .rp-scenes-box button:focus-visible {
+  outline: 2px solid var(--pen); outline-offset: 2px;
+}
+button.replay-off { opacity: 0.5; cursor: not-allowed; }
+.rp-scenes-box { padding: 1rem 1.5rem; }
+.rp-scenes-box h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+.rp-scenes-box ol { list-style: none; padding: 0; margin: 0; columns: 2 22rem; }
+.rp-scenes-box li { margin: 0.2rem 0; break-inside: avoid; }
+.rp-scenes-box li button {
+  font: 600 0.85rem var(--face); font-variant-numeric: tabular-nums; border: 1px solid var(--rule);
+  background: #fff; border-radius: 4px; padding: 0.1rem 0.45rem; margin-right: 0.35rem; cursor: pointer; color: var(--pen);
+}
+.rp-scenes-box .note { max-width: 90ch; color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .rp-banner, .rp-bar { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .rp-bar { grid-template-columns: auto 1fr; grid-template-areas: "play time" "track track" "scene scene"; }
+  .rp-mark { min-width: 1.2rem; font-size: 0.7rem; }
+}

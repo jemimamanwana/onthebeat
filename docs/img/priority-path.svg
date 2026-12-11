@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+  <title id="t">One message, one borrowed priority: shocks on the beat with and without QNX priority inheritance</title>
+  <desc id="d">Left: syncd, at priority 62, sends each shock to therapyd, a driver process at priority 10, as a QNX message. With priority inheritance, therapyd runs at 62 while it handles the message, above a priority-40 load on every CPU. Without it, therapyd stays at 10, below the load, and never runs. Right: shocks on the beat out of 439 beats, record 201, 300 seconds, priority-40 load on every CPU. QNX with inheritance on: 438 on the beat, 0 late, 0 in the T-wave danger window. QNX with inheritance off: 0 shocks; the sender stayed blocked on the driver until the load stopped. Measured in a virtual machine.</desc>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#9f1239"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-width="2.2"/>
+    </pattern>
+    <pattern id="loadhatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#eef0f3"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#c4c9d1" stroke-width="3"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#1f2937"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="979" height="409" rx="14" fill="#ffffff" stroke="#d6d9de"/>
+
+  <!-- ===================== left: the priority path ===================== -->
+  <text x="28" y="40" font-size="19" font-weight="700" fill="#111827">One message, one borrowed priority</text>
+  <text x="28" y="62" font-size="13" fill="#4b5563">QNX runs the receiver at the sender's priority until it replies</text>
+
+  <rect x="28" y="82" width="150" height="74" rx="10" fill="#e8effc" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="44" y="108" font-size="16" font-weight="700" fill="#111827">syncd</text>
+  <text x="44" y="127" font-size="12" fill="#374151">decides when to shock</text>
+  <text x="44" y="145" font-size="12" font-weight="700" fill="#1d4ed8">priority 62</text>
+
+  <line x1="182" y1="119" x2="262" y2="119" stroke="#1f2937" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="222" y="108" font-size="12" text-anchor="middle" fill="#111827" font-weight="600">FIRE</text>
+  <text x="222" y="137" font-size="11" text-anchor="middle" fill="#4b5563">MsgSend()</text>
+
+  <rect x="266" y="82" width="170" height="74" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.5"/>
+  <text x="282" y="108" font-size="16" font-weight="700" fill="#111827">therapyd</text>
+  <text x="282" y="127" font-size="12" fill="#374151">owns the shock output</text>
+  <text x="282" y="145" font-size="12" font-weight="700" fill="#4b5563">priority 10, borrows 62</text>
+
+  <!-- priority ladder -->
+  <text x="28" y="190" font-size="13" font-weight="700" fill="#111827">Where therapyd runs, under a priority-40 load on its CPU</text>
+  <!-- y = 368 - prio*2.6 : 62 -> 206.8, 40 -> 264, 10 -> 342 -->
+  <rect x="78" y="252" width="358" height="24" fill="url(#loadhatch)"/>
+  <text x="84" y="268" font-size="11" fill="#374151">CPU load at priority 40</text>
+  <line x1="78" y1="207" x2="436" y2="207" stroke="#1d4ed8" stroke-dasharray="4 3"/>
+  <line x1="78" y1="342" x2="436" y2="342" stroke="#9ca3af" stroke-dasharray="4 3"/>
+  <text x="70" y="211" font-size="11" text-anchor="end" fill="#1d4ed8" font-weight="700">62</text>
+  <text x="70" y="268" font-size="11" text-anchor="end" fill="#374151">40</text>
+  <text x="70" y="346" font-size="11" text-anchor="end" fill="#4b5563">10</text>
+  <text x="40" y="282" font-size="11" text-anchor="middle" fill="#6b7280" transform="rotate(-90 40 282)">priority</text>
+
+  <!-- inheritance on -->
+  <text x="184" y="236" font-size="12" fill="#111827" font-weight="600">inheritance on</text>
+  <circle cx="170" cy="207" r="9" fill="#1d4ed8"/>
+  <path d="M170 336 V222" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)" opacity="0.55"/>
+  <circle cx="170" cy="342" r="5" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="170" y="364" font-size="11" text-anchor="middle" fill="#1d4ed8">runs above the load,</text>
+  <text x="170" y="378" font-size="11" text-anchor="middle" fill="#1d4ed8">fires on time</text>
+
+  <!-- inheritance off -->
+  <text x="345" y="236" font-size="12" text-anchor="middle" fill="#111827" font-weight="600">inheritance off</text>
+  <circle cx="345" cy="342" r="9" fill="#9f1239"/>
+  <text x="345" y="364" font-size="11" text-anchor="middle" fill="#9f1239">stays under the load,</text>
+  <text x="345" y="378" font-size="11" text-anchor="middle" fill="#9f1239">never runs</text>
+
+  <line x1="470" y1="28" x2="470" y2="382" stroke="#e5e7eb"/>
+
+  <!-- ===================== right: shocks on the beat ===================== -->
+  <text x="494" y="40" font-size="19" font-weight="700" fill="#111827">Shocks on the beat, out of 439 beats</text>
+  <text x="494" y="62" font-size="13" fill="#4b5563">Record 201, 300 s, priority-40 load on every CPU</text>
+
+  <!-- scale: 439 beats = 440 px, from x=494 -->
+  <text x="494" y="100" font-size="13" font-weight="600" fill="#111827">QNX 8.0, inheritance on (the default)</text>
+  <rect x="494" y="108" width="439" height="26" rx="3" fill="#1d4ed8"/>
+  <text x="922" y="126" font-size="14" font-weight="700" text-anchor="end" fill="#ffffff">438 on the beat</text>
+
+  <text x="494" y="170" font-size="13" font-weight="600" fill="#111827">QNX 8.0, inheritance off (<tspan font-family="ui-monospace,Consolas,monospace" font-size="12">_NTO_CHF_FIXED_PRIORITY</tspan>)</text>
+  <rect x="494" y="178" width="440" height="26" rx="3" fill="none" stroke="#d1d5db" stroke-dasharray="4 3"/>
+  <text x="504" y="196" font-size="14" font-weight="700" fill="#9f1239">0 shocks</text>
+  <text x="572" y="196" font-size="12" fill="#4b5563">the sender stayed blocked on the driver until the load stopped</text>
+
+  <text x="494" y="250" font-size="13" font-weight="600" fill="#111827">Late shocks, either way: <tspan fill="#1d4ed8" font-weight="700">0</tspan></text>
+  <text x="494" y="270" font-size="12" fill="#4b5563">In the T-wave's danger window: 0. With inheritance off the beats get</text>
+  <text x="494" y="286" font-size="12" fill="#4b5563">no shock, never a late one; inheritance is what keeps the right ones.</text>
+
+  <rect x="494" y="312" width="14" height="14" fill="#1d4ed8"/>
+  <text x="514" y="324" font-size="12" fill="#374151">on the beat (from 40 ms before to 60 ms after the R wave)</text>
+
+  <text x="494" y="356" font-size="11" fill="#6b7280">Measured on QNX 8.0 in a QEMU/KVM guest (a virtual machine, not hardware).</text>
+  <text x="494" y="372" font-size="11" fill="#6b7280">Not a medical device.</text>
+</svg>

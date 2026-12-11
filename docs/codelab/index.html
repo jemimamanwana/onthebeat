@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<!-- Generated from README.md by build_html.py. Do not edit by hand: edit README.md and rebuild. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A 70-minute QNX 8.0 codelab: pulses, shared memory, a resource manager, a supervisor and priority inheritance, with every output captured on the target.">
+<title>Hit the beat: a 1 ms deadline on QNX 8.0</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12h5l2-6 4 12 2-6h7' fill='none' stroke='%23c8243b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbfaf7;--fg:#1f2326;--muted:#5d666d;--line:#e3e0d8;--card:#ffffff;--code:#f2f0ea;
+--accent:#c8243b;--accent-soft:#fbe9ec;--ok:#1d7a4f;--ok-soft:#e5f4ec;--note:#2f5f8a;--note-soft:#e8f0f7;
+--try:#7a4fb0;--try-soft:#f1eafa;--trap:#a64b00;--trap-soft:#fdf0e3;--outbg:#16191c;--outfg:#d9e2e8;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,SFMono-Regular,"Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121416;--fg:#e4e7ea;--muted:#9aa4ac;
+--line:#2a2f34;--card:#181b1e;--code:#1e2226;--accent:#ff5a70;--accent-soft:#3a1c22;--ok:#5cd19a;--ok-soft:#173326;
+--note:#8bbcec;--note-soft:#17293a;--try:#c3a1f0;--try-soft:#2a2038;--trap:#f0a35e;--trap-soft:#3a2614;--outbg:#0b0d0f}}
+:root[data-theme=dark]{--bg:#121416;--fg:#e4e7ea;--muted:#9aa4ac;--line:#2a2f34;--card:#181b1e;--code:#1e2226;
+--accent:#ff5a70;--accent-soft:#3a1c22;--ok:#5cd19a;--ok-soft:#173326;--note:#8bbcec;--note-soft:#17293a;
+--try:#c3a1f0;--try-soft:#2a2038;--trap:#f0a35e;--trap-soft:#3a2614;--outbg:#0b0d0f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4.5rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--accent);text-underline-offset:2px}
+code{font:0.88em var(--mono);background:var(--code);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;
+background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.brand svg{vertical-align:-3px;margin-right:.4rem}
+.progress{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.bar{width:110px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:.3rem .55rem;
+font:inherit;font-size:.85rem;cursor:pointer}
+.iconbtn:focus-visible,.copy:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#navtoggle{display:none}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1180px;margin:0 auto}
+nav.side{position:sticky;top:3.3rem;align-self:start;height:calc(100vh - 3.3rem);overflow:auto;padding:1.25rem 1rem 2rem;
+border-right:1px solid var(--line)}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side a{display:flex;align-items:center;gap:.55rem;padding:.4rem .55rem;border-radius:7px;color:var(--fg);
+text-decoration:none;font-size:.92rem;line-height:1.3}
+nav.side a:hover{background:var(--code)}
+nav.side a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-check{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line)}
+nav.side a:not(.step) .nav-check{visibility:hidden}
+nav.side a.step.is-done .nav-check{background:var(--ok);border-color:var(--ok);
+box-shadow:inset 0 0 0 2px var(--bg)}
+.nav-name{flex:1}
+.nav-min{font-size:.75rem;color:var(--muted)}
+main{padding:1.5rem 2.5rem 5rem;min-width:0}
+main>header h1,h1{font-size:2rem;line-height:1.2;letter-spacing:-.02em;margin:.5rem 0 .75rem}
+h2{font-size:1.45rem;line-height:1.3;margin:0 0 .75rem;letter-spacing:-.01em}
+section{padding:2.25rem 0 1rem;border-top:1px solid var(--line)}
+.intro{padding-bottom:1rem}
+.intro>p:first-of-type{font-size:1.1rem}
+.mins{font-size:.8rem;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;
+padding:.05rem .5rem;vertical-align:middle;margin-left:.35rem}
+.dot{color:var(--muted)}
+p,ul,ol{max-width:72ch}
+li{margin:.25rem 0}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.92rem;min-width:60%}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .7rem;vertical-align:top}
+th{font-weight:600;background:var(--code)}
+.code{margin:1rem 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:.3rem .5rem .3rem .8rem;
+font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--line);text-transform:lowercase}
+.code pre{margin:0;padding:.8rem 1rem;overflow-x:auto;font:.85rem/1.55 var(--mono);tab-size:4;font-variant-ligatures:none}
+.code pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.code.out{background:var(--outbg);border-color:var(--outbg)}
+.code.out pre{color:var(--outfg)}
+.copy{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:.15rem .6rem;
+font:600 .75rem var(--sans);cursor:pointer}
+.copy.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+details{margin:1rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details>summary{cursor:pointer;padding:.6rem .9rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:.5rem}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:.5rem;height:.5rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+transform:rotate(-45deg);transition:transform .15s;flex:none}
+details[open]>summary::before{transform:rotate(45deg)}
+details>*:not(summary){margin-left:.9rem;margin-right:.9rem}
+details>.code{margin:.25rem .9rem .9rem}
+details.out>summary{color:var(--ok)}
+details.fix>summary{color:var(--trap)}
+details.ans>summary{color:var(--try)}
+details>p:last-child,details>ul:last-child{margin-bottom:.9rem}
+.alert{margin:1.1rem 0;padding:.75rem 1rem;border-radius:10px;border-left:4px solid}
+.alert p{margin:.3rem 0}
+.alert-label{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.alert.note{background:var(--note-soft);border-color:var(--note)}.alert.note .alert-label{color:var(--note)}
+.alert.check{background:var(--ok-soft);border-color:var(--ok)}.alert.check .alert-label{color:var(--ok)}
+.alert.try{background:var(--try-soft);border-color:var(--try)}.alert.try .alert-label{color:var(--try)}
+.alert.trap{background:var(--trap-soft);border-color:var(--trap)}.alert.trap .alert-label{color:var(--trap)}
+.done{display:inline-flex;align-items:center;gap:.5rem;margin:1rem 0 0;padding:.5rem .9rem;border:1px dashed var(--line);
+border-radius:999px;cursor:pointer;font-size:.92rem;color:var(--muted)}
+.done input{width:1.05rem;height:1.05rem;accent-color:var(--ok)}
+.done:has(input:checked){border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+footer{color:var(--muted);font-size:.85rem;padding-top:2rem}
+@media (max-width:860px){
+#navtoggle{display:inline-block}
+.layout{display:block}
+nav.side{position:fixed;top:3.1rem;left:0;right:0;height:auto;max-height:70vh;background:var(--bg);z-index:15;
+border-right:0;border-bottom:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.15);display:none}
+body.nav-open nav.side{display:block}
+main{padding:1rem 1.1rem 4rem}
+h1{font-size:1.6rem}
+.bar{width:60px}
+.progress .ptext{display:none}
+}
+@media print{.topbar,nav.side,.copy,.done{display:none}.layout{display:block}details{border:0}details>*{display:block}}
+</style>
+</head>
+<body id="top">
+<div class="topbar">
+  <button class="iconbtn" id="navtoggle" type="button" aria-expanded="false" aria-controls="sidenav">Steps</button>
+  <div class="brand"><svg width="20" height="16" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10h5l2-6 4 12 2-6h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"/></svg>QNX 8.0 codelab</div>
+  <div class="progress"><span class="ptext">0 of 6 steps</span><div class="bar" role="progressbar" aria-label="Steps finished" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span></span></div></div>
+  <button class="iconbtn" id="theme" type="button" aria-label="Switch light or dark mode">◐</button>
+</div>
+<div class="layout">
+<nav class="side" id="sidenav" aria-label="Codelab sections"><ol>
+<li><a href="#what-you-ll-build" data-sec="what-you-ll-build"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">What you&#x27;ll build</span></a></li>
+<li><a href="#what-you-ll-learn" data-sec="what-you-ll-learn"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">What you&#x27;ll learn</span></a></li>
+<li><a href="#before-you-start" data-sec="before-you-start"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">Before you start</span></a></li>
+<li><a href="#step-0" data-sec="step-0" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">0 · Build, boot, connect</span><span class=nav-min>15 min</span></a></li>
+<li><a href="#step-1" data-sec="step-1" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">1 · A deadline delivered as a pulse</span><span class=nav-min>10 min</span></a></li>
+<li><a href="#step-2" data-sec="step-2" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">2 · A ring that readers cannot damage</span><span class=nav-min>10 min</span></a></li>
+<li><a href="#step-3" data-sec="step-3" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">3 · Your first resource manager</span><span class=nav-min>15 min</span></a></li>
+<li><a href="#step-4" data-sec="step-4" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">4 · Keep it alive, and check the restart</span><span class=nav-min>10 min</span></a></li>
+<li><a href="#step-5" data-sec="step-5" class=step><span class="nav-check" aria-hidden="true"></span><span class="nav-name">5 · Priority inheritance saves the deadline</span><span class=nav-min>10 min</span></a></li>
+<li><a href="#recap" data-sec="recap"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">Recap</span></a></li>
+<li><a href="#glossary" data-sec="glossary"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">Glossary</span></a></li>
+<li><a href="#where-to-go-next" data-sec="where-to-go-next"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">Where to go next</span></a></li>
+<li><a href="#about-this-page" data-sec="about-this-page"><span class="nav-check" aria-hidden="true"></span><span class="nav-name">About this page</span></a></li>
+</ol></nav>
+<main>
+<h1>Hit the beat: a 1 ms deadline on QNX 8.0</h1>
+<header class="intro"><p><strong>Build the skeleton of a real-time heart monitor in five small C programs, and check every deadline yourself.</strong></p>
+<p><a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/README.md">README on GitHub</a> <span class="dot">·</span> <a href="https://github.com/jemimamanwana/onthebeat/blob/main/README.md" target="_blank" rel="noopener">Main project</a> <span class="dot">·</span> <a href="https://www.youtube.com/watch?v=um5H-KSN-co" target="_blank" rel="noopener">Demo video</a></p>
+<aside class="alert note"><div class="alert-label">Note</div><p><strong>Verified 9 Dec 2026.</strong> Every command below was re-run from a fresh clone on a fresh guest, and every output block was captured there. Steps 1, 2, 4 and 5 were changed on 11 Dec 2026 to print counts and pass/fail instead of timings, and their output blocks were captured again on the same kind of guest. Environment: QNX SDP 8.0 (<code>qcc</code> with gcc 12.2.0) on Ubuntu in WSL2 (Windows Subsystem for Linux), target = the QNX 8.0 quick-start image in QEMU with KVM, 4 virtual CPUs, 2 GB RAM: a virtual machine (VM), not hardware. Your counts may differ a little; the <em>shape</em> of each result is the lesson, not the exact number. Following the organisers' guidance on the QNX licence, the programs report counts and pass/fail, not measurements of QNX's own timing.</p></aside>
+<p>Not a medical device. This is a tutorial about deadlines.</p></header>
+<section id="sec-what-you-ll-build" data-sec="what-you-ll-build"><h2 id="what-you-ll-build">What you'll build</h2>
+<p>Five programs. Each one is a small copy of a piece of <a href="https://github.com/jemimamanwana/onthebeat/blob/main/README.md" target="_blank" rel="noopener">On the Beat</a>, a heart monitor that times a (simulated) shock to land on the heartbeat. Priorities are QNX thread priorities: higher runs first, 10 is the default.</p>
+<div class="code out"><pre><code>  [1] step1_pulse          a timer wakes it 360 times a second; on time?   prio 10, then 50
+         |
+  [2] step2_shm writer --&gt; shared-memory ring --&gt; readers map it read-only  prio 10
+                                  |
+  [3] step3_resmgr  --&gt; /dev/cl/latest: a "file" that is really a process   prio 10 (root)
+                                  ^
+  [4] step4_supervisor     restarts the writer when it dies, in time?      spawns it at 50
+
+  [5] step5_inherit    timer thread (62) --message--&gt; driver thread (10)
+                                           load thread (40) on the driver's CPU</code></pre></div></section>
+<section id="sec-what-you-ll-learn" data-sec="what-you-ll-learn"><h2 id="what-you-ll-learn">What you'll learn</h2>
+<ul><li><strong>Pulses</strong> (step 1): how a QNX timer wakes a thread with a tiny message instead of a signal, and why absolute deadlines and priority decide whether you keep up.</li><li><strong>Shared memory</strong> (step 2): how to share data so the hardware (the MMU, memory management unit) stops a buggy reader from corrupting it.</li><li><strong>Resource managers</strong> (step 3): how an ordinary process can own a path like <code>/dev/cl/latest</code>, so <code>cat</code> and <code>echo</code> talk to it.</li><li><strong>Process supervision</strong> (step 4): how to start a process at a real-time priority and restart it within a millisecond when it dies.</li><li><strong>Priority inheritance</strong> (step 5): how QNX message passing stops a slow, low-priority driver from making a high-priority deadline miss, and what happens when you turn it off.</li></ul></section>
+<section id="sec-before-you-start" data-sec="before-you-start"><h2 id="before-you-start">Before you start</h2>
+<p>You need:</p>
+<ul><li><strong>QNX SDP 8.0</strong> (Software Development Platform, the QNX compiler and tools), installed in Linux or WSL at <code>~/qnx800</code>. A free non-commercial licence is available from qnx.com.</li><li>The <strong>QNX 8.0 QEMU quick-start image</strong> unpacked at <code>~/qnx800/images/qemu/qemu</code> (it contains <code>output/ifs.bin</code> and <code>output/disk-qemu.vmdk</code>).</li><li><strong>QEMU</strong> (<code>sudo apt install qemu-system-x86</code>). KVM (the Linux hypervisor) is optional but makes the guest much faster.</li><li>About <strong>2 GB of free RAM</strong> for the guest, plus some for your host.</li><li>Basic C and a Linux shell. No QNX experience needed.</li></ul>
+<p>Time: <strong>about 70 minutes.</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Part</th><th style="text-align:left">What</th><th style="text-align:right">Time</th></tr></thead><tbody><tr><td style="text-align:left">Step 0</td><td style="text-align:left">Build, boot the target, connect</td><td style="text-align:right">15 min</td></tr><tr><td style="text-align:left">Step 1</td><td style="text-align:left">A deadline delivered as a pulse</td><td style="text-align:right">10 min</td></tr><tr><td style="text-align:left">Step 2</td><td style="text-align:left">A ring that readers cannot damage</td><td style="text-align:right">10 min</td></tr><tr><td style="text-align:left">Step 3</td><td style="text-align:left">Your first resource manager</td><td style="text-align:right">15 min</td></tr><tr><td style="text-align:left">Step 4</td><td style="text-align:left">Keep it alive, and check the restart</td><td style="text-align:right">10 min</td></tr><tr><td style="text-align:left">Step 5</td><td style="text-align:left">Priority inheritance saves the deadline</td><td style="text-align:right">10 min</td></tr></tbody></table></div>
+<p>Output blocks show the shell prompt as <code>$</code>. Your real prompt on the target looks like <code>[qnxuser@qnxqemu ~/otb/codelab]$</code>.</p></section>
+<section id="sec-step-0" data-sec="step-0"><h2 id="step-0">Step 0 <span class="dot">·</span> Build, boot, connect <span class="mins">15 min</span></h2>
+<p><strong>Goal: compile the five programs on your computer and copy them to a running QNX target.</strong></p>
+<p>QNX programs are cross-compiled: you build on Linux with <code>qcc</code> and run the result on QNX. Our target is QNX running inside QEMU (an emulator), so you don't need a board.</p>
+<p>In a Linux or WSL terminal, get the code and build it (skip the clone if you already have the repository):</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>git clone https://github.com/jemimamanwana/onthebeat.git &amp;&amp; cd onthebeat
+source ~/qnx800/qnxsdp-env.sh     # puts qcc on your PATH; needed in every new terminal
+make -C docs/codelab              # builds all five into build/codelab-x86_64/</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>make: Entering directory '/home/you/onthebeat/docs/codelab'
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -Werror -D_QNX_SOURCE -o ../../build/codelab-x86_64/step1_pulse step1_pulse.c
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -Werror -D_QNX_SOURCE -o ../../build/codelab-x86_64/step2_shm step2_shm.c
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -Werror -D_QNX_SOURCE -o ../../build/codelab-x86_64/step3_resmgr step3_resmgr.c
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -Werror -D_QNX_SOURCE -o ../../build/codelab-x86_64/step4_supervisor step4_supervisor.c
+qcc -Vgcc_ntox86_64 -std=c11 -O2 -Wall -Wextra -Werror -D_QNX_SOURCE -o ../../build/codelab-x86_64/step5_inherit step5_inherit.c
+make: Leaving directory '/home/you/onthebeat/docs/codelab'</code></pre></div>
+</details>
+<p>Open a <strong>second terminal</strong>, go to the same folder, and boot the target. Leave it running for the whole codelab:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>bash image/run_qemu.sh fg         # boots QNX with no window; Ctrl-C stops it</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>QEMU started (pid 12345): serial 127.0.0.1:4555 (log /home/you/otb-qemu/serial.log), ssh 127.0.0.1:2222</code></pre></div>
+</details>
+<p>Back in the first terminal, install an SSH (secure shell) key, copy the programs over, and log in:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>bash image/setup_ssh.sh           # once per fresh guest: waits for boot (~1 min), installs a key
+bash image/otb_ssh.sh 'mkdir -p otb/codelab'
+scp -i ~/.ssh/otb_qnx -o UserKnownHostsFile=~/.ssh/otb_known_hosts -P 2222 \
+    build/codelab-x86_64/* qnxuser@127.0.0.1:otb/codelab/
+bash image/otb_ssh.sh             # opens a shell on the QNX target</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>guest shell is ready
+key installed
+ssh ok: QNX 8.0.0 as qnxuser</code></pre></div>
+</details>
+<p>Then, on the target:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>cd ~/otb/codelab
+uname -a</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64</code></pre></div>
+</details>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> <code>uname -a</code> says <code>QNX ... 8.0.0</code>, and <code>ls</code> shows <code>step1_pulse</code> to <code>step5_inherit</code>. You are on QNX. The user is <code>qnxuser</code> (password <code>qnxuser</code>), the quick-start image's default login.</p></aside>
+<p>About <code>sudo</code>: on the stock quick-start image, <code>qnxuser</code> may use <code>sudo</code> without a password, and may even set real-time priorities without it. Only step 3 strictly needs root (to own a path under <code>/dev</code>). We use <code>sudo</code> wherever a program changes priorities anyway, so the commands also work on images that restrict that.</p>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong><code>qcc: command not found</code></strong>: you are in a new terminal. Run <code>source ~/qnx800/qnxsdp-env.sh</code> again.</li><li><strong><code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></strong> from <code>setup_ssh.sh</code>: a fresh guest makes new SSH host keys, and your computer remembers the old guest's key. We hit this every time we reset the image. Forget the old key, then run <code>setup_ssh.sh</code> again: <code>ssh-keygen -f ~/.ssh/otb_known_hosts -R '[127.0.0.1]:2222'</code></li><li><strong><code>setup_ssh.sh</code> waits and then times out</strong>: the guest is still booting or did not start. Look at the second terminal for errors, and at the boot log with <code>tail ~/otb-qemu/serial.log</code>.</li><li><strong><code>ssh: connect to host 127.0.0.1 port 2222: Connection refused</code></strong> after it worked before, and the QEMU terminal is back at its prompt: QEMU was stopped. The usual cause is the host running low on memory, which kills the biggest process. Close memory-hungry programs. On Windows you can give WSL more memory in <code>%UserProfile%\.wslconfig</code> (<code>[wsl2]</code> then <code>memory=6GB</code>), then run <code>wsl --shutdown</code> and start again. You can also boot a smaller guest with <code>RAM=1G bash image/run_qemu.sh fg</code>.</li><li><strong>Boot is very slow</strong>: KVM is not available, so QEMU emulates every instruction. Check <code>ls -l /dev/kvm</code> and that your user is in the <code>kvm</code> group. On WSL, KVM needs nested virtualisation (Windows 11).</li><li><strong>Building for a Raspberry Pi</strong> instead: <code>make -C docs/codelab ARCH=aarch64le</code>.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it:</strong> run <code>pidin info</code> on the target. It shows the CPUs QNX sees and its free memory. Then run <code>pidin | head</code> to list processes and their threads. <code>pidin</code> is QNX's <code>ps</code>.</p></aside><label class="done"><input type="checkbox" data-step="step-0"> I finished this step</label></section>
+<section id="sec-step-1" data-sec="step-1"><h2 id="step-1">Step 1 <span class="dot">·</span> A deadline delivered as a pulse <span class="mins">10 min</span></h2>
+<p><strong>Goal: wake a thread 360 times a second and count how many samples it handles on time.</strong></p>
+<p>An ECG (electrocardiogram, the heart's electrical signal) is sampled 360 times a second, so a new sample is due every 2.78 ms. On QNX, a timer can deliver its expiry as a <strong>pulse</strong>: a tiny message that never blocks the sender. Your thread sleeps in <code>MsgReceivePulse()</code> until it arrives. There are no signal handlers, so there are no signal-safety rules to worry about.</p>
+<p>The lines that matter (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step1_pulse.c#L30-L63" target="_blank" rel="noopener">step1_pulse.c, lines 30–63</a>):</p>
+<div class="code src"><div class="code-head"><span>C</span><button class="copy" type="button" aria-label="Copy C code">Copy</button></div><pre><code>int chid = ChannelCreate(_NTO_CHF_PRIVATE);                 /* a channel: a mailbox for messages */
+int coid = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0); /* a connection the timer sends on */
+struct sigevent ev;
+SIGEV_PULSE_INIT(&amp;ev, coid, SIGEV_PULSE_PRIO_INHERIT, CODE_TICK, 0);
+timer_create(CLOCK_MONOTONIC, &amp;ev, &amp;tid);                   /* timer expiry = a pulse */
+...
+uint64_t dl = t0 + (uint64_t)i * 1000000000ull / HZ;        /* sample i's absolute deadline */
+timer_settime(tid, TIMER_ABSTIME, &amp;its, NULL);              /* one-shot at that exact time */
+MsgReceivePulse(chid, &amp;p, sizeof p, NULL);                  /* sleep until it fires */
+if (now_ns() &lt; dl + 1000000000ull / HZ) on_time++;          /* handled before sample i+1 was due? */</code></pre></div>
+<p>Each deadline is computed from the start time, <code>t0 + i/360 s</code>, and armed as an <strong>absolute one-shot</strong>. A late wake-up therefore never pushes the next deadline back. Over 1,800 deadlines (5 seconds) the program counts a sample as <strong>on time</strong> if it was handled before the next one was due, and prints the count: a pass/fail per sample, the way a real monitor would judge itself.</p>
+<p>Run it at the default priority, then at priority 50 with FIFO scheduling (first in, first out: the thread runs until it blocks or something higher-priority wants the CPU):</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>./step1_pulse
+sudo on -p 50f ./step1_pulse</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ ./step1_pulse
+1800 deadlines at 360 Hz, clock period 1000 us, ClockCycles 2613924035 Hz
+on time (handled before the next sample was due): 1799 of 1800
+$ sudo on -p 50f ./step1_pulse
+1800 deadlines at 360 Hz, clock period 1000 us, ClockCycles 2613924035 Hz
+on time (handled before the next sample was due): 1800 of 1800</code></pre></div>
+</details>
+<p>On an idle machine the two are about the same. Priority only matters when something else wants the CPU. So add load: four busy loops at the default priority, one per CPU. Run both again, then stop the loops:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>for i in 1 2 3 4; do (while :; do :; done) &amp; done
+./step1_pulse
+sudo on -p 50f ./step1_pulse
+kill $(jobs -p)</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ for i in 1 2 3 4; do (while :; do :; done) &amp; done
+$ ./step1_pulse
+1800 deadlines at 360 Hz, clock period 1000 us, ClockCycles 2613924035 Hz
+on time (handled before the next sample was due): 1615 of 1800
+$ sudo on -p 50f ./step1_pulse
+1800 deadlines at 360 Hz, clock period 1000 us, ClockCycles 2613924035 Hz
+on time (handled before the next sample was due): 1799 of 1800
+$ kill $(jobs -p)</code></pre></div>
+<p>The exact counts vary from run to run in a VM; the gap between the two priorities is always there.</p>
+</details>
+<p>What the numbers mean:</p>
+<ul><li><strong>Timers fire on the clock tick.</strong> The program prints the clock period it ran with (1 ms here). 360 Hz deadlines don't line up with a 1 ms tick, so each wake-up waits for the next tick: a property of the system timer, not of your code. On this image, asking <code>ClockPeriod()</code> for a smaller tick returns <em>Not supported</em>, even as root. Design for the tick you have.</li><li><strong>Under load, priority is what protects you.</strong> At priority 10 the program shares the CPUs with the busy loops and misses samples. At priority 50 it preempts them (takes the CPU away the moment its timer fires) and keeps up as it did on the idle machine. On the Beat's shock timer runs at 62 for this reason.</li><li><code>on</code> starts a program with a given priority and policy. <code>use on</code> prints its help (<code>use</code> works for any QNX utility): <code>-p prio[r|f|o]</code> means round-robin, FIFO or other.</li></ul>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> you see <code>clock period 1000 us</code>, (nearly) every sample on time on the idle machine, and under load clearly more samples on time at priority 50 than at priority 10.</p></aside>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong>A password prompt from <code>sudo</code></strong>: the stock quick-start image doesn't ask, but if yours does, the password is <code>qnxuser</code>.</li><li><strong>The shell feels slow during the load test</strong>: the loops run at priority 10 like your shell, so it still gets turns, just fewer. Type <code>kill $(jobs -p)</code> to stop them. Never run busy loops at a priority <em>above</em> your shell's: then the shell gets no CPU at all.</li><li><strong>Many samples late even at priority 50</strong>: QEMU is probably running without KVM. See Step 0's troubleshooting.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it: see why the deadline is absolute.</strong> In <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step1_pulse.c#L52-L53" target="_blank" rel="noopener">step1_pulse.c, lines 52–53</a>, arm a <em>relative</em> timer instead: replace the two lines with <code>struct itimerspec its = { .it_value = { 0, 1000000000 / HZ } };</code> and <code>timer_settime(tid, 0, &amp;its, NULL);</code>. Rebuild, copy, and run it. Predict the count before you look.</p></aside>
+<details class="ans">
+<summary>What we saw</summary>
+<div class="code out"><pre><code>1800 deadlines at 360 Hz, clock period 1000 us, ClockCycles 2613924035 Hz
+on time (handled before the next sample was due): 16 of 1800</code></pre></div>
+<p>Each relative timer starts <em>after</em> the last wake-up, so every bit of lateness adds up and the program falls further behind with every sample: after the first few, nothing is on time. With absolute deadlines a late wake-up is a one-off. On the Beat first used a periodic timer and switched to absolute one-shots for the same reason (DECISIONS D8).</p>
+</details><label class="done"><input type="checkbox" data-step="step-1"> I finished this step</label></section>
+<section id="sec-step-2" data-sec="step-2"><h2 id="step-2">Step 2 <span class="dot">·</span> A ring that readers cannot damage <span class="mins">10 min</span></h2>
+<p><strong>Goal: share samples between processes so that a buggy reader cannot corrupt them.</strong></p>
+<p>One process writes samples into a ring buffer (a fixed-size array that wraps around, overwriting the oldest sample) in shared memory, and any number of processes read them. Readers map the memory <strong>read-only</strong> (<code>PROT_READ</code>). The MMU then enforces it in hardware: a reader that tries to write is stopped on the spot. In On the Beat the AI classifier is such a reader, and this is why a broken AI can't damage the data the safety path uses.</p>
+<p>The lines that matter (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step2_shm.c#L39-L49" target="_blank" rel="noopener">step2_shm.c, lines 39–49</a> and <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step2_shm.c#L62-L65" target="_blank" rel="noopener">lines 62–65</a>):</p>
+<div class="code src"><div class="code-head"><span>C</span><button class="copy" type="button" aria-label="Copy C code">Copy</button></div><pre><code>int fd = shm_open(NAME, writer ? (O_RDWR | O_CREAT) : O_RDONLY, 0644);   /* NAME is "/cl_ring" */
+void *p = mmap(NULL, sizeof(ring_t), writer ? PROT_READ | PROT_WRITE : PROT_READ, MAP_SHARED, fd, 0);
+...
+atomic_store(&amp;r-&gt;slot[i].seq, 2 * n + 1);  /* odd: being written */
+r-&gt;slot[i].value = n;
+r-&gt;slot[i].t_ns = now_ns();
+atomic_store(&amp;r-&gt;slot[i].seq, 2 * n + 2);  /* even: done */</code></pre></div>
+<p>Each slot has a sequence number: odd while it is being written, even when done. A reader checks that the number didn't change while it copied the slot. Nobody takes a lock, so <strong>a reader can never block the writer</strong>.</p>
+<p>Start the writer in the background, read from it, then try to write through a read-only mapping:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>./step2_shm writer &amp;
+./step2_shm reader
+./step2_shm reader-write
+echo $?</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ ./step2_shm writer &amp;
+[1] 6598684
+$ ./step2_shm reader
+sample 183
+sample 543
+sample 903
+sample 1263
+sample 1624
+$ ./step2_shm reader-write
+mapped PROT_READ; now writing to it...
+segmentation violation     (core dumped) ./step2_shm reader-write
+$ echo $?
+139</code></pre></div>
+</details>
+<p>What the numbers mean: the reader prints the newest sample once a second, and the sample number goes up by about 360 each time, so the reader always sees fresh data. The write attempt kills <strong>only the reader</strong>: exit status 139 is 128 + 11, and signal 11 is SIGSEGV (segmentation violation). The writer is still running; <code>jobs</code> shows it.</p>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> samples go up by about 360 per line, the write attempt ends with <code>segmentation violation</code>, and <code>jobs</code> still shows <code>./step2_shm writer &amp;</code> running.</p></aside>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong><code>no samples yet: is the writer running?</code></strong>: start the writer first (<code>./step2_shm writer &amp;</code>), wait a moment, read again.</li><li><strong><code>/cl_ring: No such file or directory</code></strong> from the reader: no writer has run since boot, so the ring doesn't exist yet. Start the writer. (The ring lives in <code>/dev/shmem/cl_ring</code> and stays there after the writer stops.)</li><li><strong>A step a little off 360</strong> (say 359 or 361): the reader's one-second sleep and the writer's clock are not in step. That's normal.</li><li><strong>Two writers</strong>: if you started the writer twice, both write the same ring and the numbers jump around. Run <code>slay step2_shm</code> and start one.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it:</strong> run two readers at the same time: <code>./step2_shm reader &amp; ./step2_shm reader</code>. Both should see fresh samples, and the writer shouldn't notice. Why can't they slow it down?</p></aside>
+<details class="ans">
+<summary>What we saw</summary>
+<div class="code out"><pre><code>sample 2001
+sample 2362
+sample 2722
+...
+sample 2002
+sample 2362
+sample 2722
+...</code></pre></div>
+<p>Readers only <em>read</em> memory. They take no lock and send the writer no message, so the writer never waits for them.</p>
+</details>
+<p><strong>Leave the writer running.</strong> Step 3 reads its ring.</p><label class="done"><input type="checkbox" data-step="step-2"> I finished this step</label></section>
+<section id="sec-step-3" data-sec="step-3"><h2 id="step-3">Step 3 <span class="dot">·</span> Your first resource manager <span class="mins">15 min</span></h2>
+<p><strong>Goal: make <code>/dev/cl/latest</code> a "file" whose contents come live from your process.</strong></p>
+<p>On QNX, <code>open</code>, <code>read</code> and <code>write</code> are <strong>messages</strong>. A <strong>resource manager</strong> is an ordinary process that registers a path and answers those messages. Then every tool on the system (<code>cat</code>, <code>echo</code>, shell scripts, other people's programs) can talk to your process, with no client library.</p>
+<p>The lines that matter (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step3_resmgr.c#L93-L114" target="_blank" rel="noopener">step3_resmgr.c, lines 93–114</a>):</p>
+<div class="code src"><div class="code-head"><span>C</span><button class="copy" type="button" aria-label="Copy C code">Copy</button></div><pre><code>iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &amp;cf, _RESMGR_IO_NFUNCS, &amp;io);  /* default handlers */
+io.read = io_read;                                                       /* override two */
+io.write = io_write;
+iofunc_attr_init(&amp;attr, S_IFREG | 0666, NULL, NULL);                    /* a regular file, rw for all */
+resmgr_attach(dpp, &amp;ra, "/dev/cl/latest", _FTYPE_ANY, 0, &amp;cf, &amp;io, &amp;attr);
+for (;;) { ctp = dispatch_block(ctp); dispatch_handler(ctp); }           /* wait, answer, repeat */</code></pre></div>
+<p><code>io_read</code> (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step3_resmgr.c#L38-L60" target="_blank" rel="noopener">lines 38–60</a>) renders the newest sample from step 2's ring as text and replies with it. It returns 0 bytes at the end of the text, which is how <code>cat</code> knows to stop. <code>io_write</code> (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step3_resmgr.c#L62-L77" target="_blank" rel="noopener">lines 62–77</a>) copies the client's data out of the message with <code>resmgr_msgget()</code> and keeps it as a label.</p>
+<aside class="alert trap"><div class="alert-label">Trap</div><p><strong>Trap:</strong> include <code>&lt;sys/iofunc.h&gt;</code> <strong>before</strong> <code>&lt;sys/dispatch.h&gt;</code>. Otherwise <code>RESMGR_OCB_T</code> (the type that holds each client's open-file state) is defined as <code>void</code> and nothing compiles.</p></aside>
+<p>Attaching a path under <code>/dev</code> needs root. Start it in the background, then use it like a file:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>sudo true
+sudo ./step3_resmgr &amp;
+ls -l /dev/cl/latest
+cat /dev/cl/latest
+echo "patient 7" &gt; /dev/cl/latest
+cat /dev/cl/latest
+sleep 1; cat /dev/cl/latest</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ sudo true
+$ sudo ./step3_resmgr &amp;
+serving /dev/cl/latest
+$ ls -l /dev/cl/latest
+-rw-rw-rw-  1 root root 0 2026-12-09 12:56 /dev/cl/latest
+$ cat /dev/cl/latest
+(no label): sample 4195
+$ echo "patient 7" &gt; /dev/cl/latest
+$ cat /dev/cl/latest
+patient 7: sample 4199
+$ sleep 1; cat /dev/cl/latest
+patient 7: sample 4565</code></pre></div>
+</details>
+<p>What the numbers mean: the sample number went up by about 360 in one second. The "file" is live data from another process's shared memory, rendered on every read. On the Beat's <code>vitalsd</code> uses this exact pattern for <code>/dev/beat/hr</code>, <code>/dev/beat/sync</code> and <code>/dev/beat/latency</code>, and <code>echo crash &gt; /dev/beat/ctl</code> is how you inject faults into the running system.</p>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> <code>cat /dev/cl/latest</code> prints your label and a sample number that grows by about 360 a second.</p></aside>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong><code>resmgr_attach /dev/cl/latest (are you root?): Operation not permitted</code></strong>: you left out <code>sudo</code>.</li><li><strong><code>step3: /cl_ring not found (start 'step2_shm writer'); serving sample 0</code></strong>: the writer from step 2 isn't running. Start it (<code>./step2_shm writer &amp;</code>), then stop and restart step 3 (<code>sudo slay step3_resmgr</code>).</li><li><strong>The sample number doesn't change</strong>: the writer stopped. <code>jobs</code> will not list it. Start it again, then restart step 3 so it maps the ring again.</li><li><strong>A sudo password prompt appears and the shell seems stuck</strong> (only on images where sudo asks for a password): a background command can't read your typing. That's why we run <code>sudo true</code> first, in the foreground: it asks once and remembers for a few minutes. Press Enter, run <code>sudo true</code>, then start step 3 again.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it: let the file's permissions do the work.</strong> In <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step3_resmgr.c#L96" target="_blank" rel="noopener">step3_resmgr.c, line 96</a>, change <code>0666</code> to <code>0644</code> (only the owner, root, may write). Rebuild, copy, restart step 3, and try <code>echo "patient 7" &gt; /dev/cl/latest</code> as <code>qnxuser</code>. Does <code>cat</code> still work?</p></aside>
+<details class="ans">
+<summary>What we saw</summary>
+<div class="code out"><pre><code>-rw-r--r--  1 root root 0 2026-12-09 12:54 /dev/cl/latest
+sh: cannot create /dev/cl/latest: Permission denied
+(no label): sample 360</code></pre></div>
+<p>You wrote no permission code. The default <code>open</code> handler from <code>iofunc_func_init()</code> checks the mode against the client's user, just like a disk file.</p>
+</details>
+<p>Before step 4, stop both programs, so the only writer is the one step 4 starts:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>sudo slay step3_resmgr
+slay step2_shm</code></pre></div><label class="done"><input type="checkbox" data-step="step-3"> I finished this step</label></section>
+<section id="sec-step-4" data-sec="step-4"><h2 id="step-4">Step 4 <span class="dot">·</span> Keep it alive, and check the restart <span class="mins">10 min</span></h2>
+<p><strong>Goal: restart a process the moment it dies, and check that each restart stays inside a time budget.</strong></p>
+<p>A supervisor starts the child with <code>posix_spawn()</code> at <strong>FIFO priority 50</strong>. The priority is set as part of the spawn, so the child never runs at the wrong priority, not even for an instant. A second thread blocks in <code>waitpid()</code> and turns each death into a pulse to the main loop, so all decisions happen in one thread. The restart is timed with <code>ClockCycles()</code>, a free-running CPU cycle counter (divide by <code>SYSPAGE_ENTRY(qtime)-&gt;cycles_per_sec</code> to get seconds), and checked against a <strong>100 ms budget</strong>: the heartbeat period of On the Beat's AI, so a restarted process is back before its next heartbeat is due.</p>
+<p>The lines that matter (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step4_supervisor.c#L28-L60" target="_blank" rel="noopener">step4_supervisor.c, lines 28–60</a> and <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step4_supervisor.c#L75-L93" target="_blank" rel="noopener">lines 75–93</a>):</p>
+<div class="code src"><div class="code-head"><span>C</span><button class="copy" type="button" aria-label="Copy C code">Copy</button></div><pre><code>posix_spawnattr_setflags(&amp;a, POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM);
+posix_spawnattr_setschedpolicy(&amp;a, SCHED_FIFO);
+posix_spawnattr_setschedparam(&amp;a, &amp;sp);                  /* priority 50 */
+posix_spawn(&amp;pid, argv[0], NULL, &amp;a, argv, environ);
+...
+pid_t pid = waitpid(-1, &amp;status, 0);                     /* reaper thread: blocks until a child dies */
+MsgSendPulse(self_coid, -1, CODE_DIED, status);          /* tell the main loop */
+...
+uint64_t c0 = ClockCycles();                             /* death noticed */
+start(argv + 1);
+uint64_t c1 = ClockCycles();                             /* replacement spawned */</code></pre></div>
+<p>Start the supervisor with step 2's writer as its child, then kill the child twice with <code>SIGKILL</code>, the signal no program can catch:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>sudo true
+sudo ./step4_supervisor ./step2_shm writer &amp;
+sudo slay -s KILL step2_shm
+sudo slay -s KILL step2_shm</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ sudo true
+$ sudo ./step4_supervisor ./step2_shm writer &amp;
+started ./step2_shm, pid 806944, priority 50
+$ sudo slay -s KILL step2_shm
+child killed by signal 9
+started ./step2_shm, pid 835616, priority 50
+restart 1 inside the 100 ms budget: pass
+$ sudo slay -s KILL step2_shm
+child killed by signal 9
+started ./step2_shm, pid 888864, priority 50
+restart 2 inside the 100 ms budget: pass</code></pre></div>
+</details>
+<p>What it means: <code>posix_spawn()</code> returned with a new writer well inside the budget after the death was noticed. (We print pass/fail rather than the time itself: following the organisers' guidance on the QNX licence, the codelab publishes no timing of QNX components, and a spawn time is mostly QNX's.) The ring lives in shared memory, so the new writer maps the same ring and keeps writing (its sample count starts again from 0). This small supervisor exits after 5 restarts and leaves the last writer running.</p>
+<p>On the Beat's supervisor does this for six processes and adds two things: a heartbeat watchdog that kills a <em>hung</em> process (a crash is easy to see; a hang is the real danger), and a memory cap (<code>RLIMIT_AS</code>) so a <em>leaking</em> process fails on its own instead of starving the machine. On the same VM it brings the AI classifier back before its next heartbeat is due after a crash, a hang or a leak, while the shock timer keeps hitting the beat.</p>
+<aside class="alert trap"><div class="alert-label">Trap</div><p><strong>Trap: a pulse sets the receiver's priority.</strong> A thread that receives a pulse runs at the pulse's priority (<code>-1</code> above means "the sender's"). On the Beat's supervisor received heartbeat pulses from the AI at priority 10, so after each one <em>it</em> was running at 10. Its watchdog was a timeout on <code>MsgReceive()</code>, and a timeout wakes the thread at whatever priority it has. When the AI hung and spun at priority 10 on the only free CPU, the supervisor, also at 10, could not run. It did not kill the hung AI until the load stopped, far past its 300 ms limit. The fix: make the watchdog tick a timer <strong>pulse at the supervisor's own priority</strong> (63), so each tick puts it back on top. After the fix, the hang is caught with the load still on (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener">DECISIONS D12</a>).</p></aside>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> each kill prints <code>child killed by signal 9</code>, then a new pid and <code>restart N inside the 100 ms budget: pass</code>, and <code>pidin | grep step2_shm</code> shows exactly one writer.</p></aside>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong><code>slay: Unable to find process 'step2_shm'</code></strong>: the writer isn't running. Start the supervisor first, wait for its <code>started</code> line, then kill.</li><li><strong>Nothing is printed after a kill</strong>: the supervisor itself isn't running (check <code>jobs</code>), so nobody restarts the writer. Start step 4 again.</li><li><strong>Two writers after step 3</strong>: you didn't stop the old one. Run <code>sudo slay step4_supervisor</code> and <code>sudo slay step2_shm</code>, then start this step again.</li><li><strong><code>FAIL</code> on a restart</strong>: in a VM the host may have paused the guest for a moment. Run it a few times; if it keeps failing, check that nothing else at priority 50 or above is using the CPU.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it:</strong> ask the child to stop politely instead: <code>sudo slay -s TERM step2_shm</code>. What does the supervisor report? Should a supervisor restart a process that was asked to stop? (On the Beat's does, because nothing should stop the safety path.)</p></aside>
+<details class="ans">
+<summary>What we saw</summary>
+<div class="code out"><pre><code>$ sudo slay -s TERM step2_shm
+child killed by signal 15
+started ./step2_shm, pid 917536, priority 50
+restart 3 inside the 100 ms budget: pass</code></pre></div>
+<p>The writer doesn't handle <code>SIGTERM</code>, so it dies with signal 15, and <code>WIFSIGNALED()</code> reports it like any other kill. To stop everything: <code>sudo slay step4_supervisor</code>, then <code>sudo slay step2_shm</code>.</p>
+</details>
+<p>Clean up before step 5:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>sudo slay step4_supervisor
+sudo slay step2_shm</code></pre></div><label class="done"><input type="checkbox" data-step="step-4"> I finished this step</label></section>
+<section id="sec-step-5" data-sec="step-5"><h2 id="step-5">Step 5 <span class="dot">·</span> Priority inheritance saves the deadline <span class="mins">10 min</span></h2>
+<p><strong>Goal: watch a priority-10 driver meet a priority-62 deadline under load, then watch it fail with one flag changed.</strong></p>
+<p>This step is On the Beat's headline result in miniature. In the main project, the process that decides when to shock (<code>syncd</code>, priority 62) is not the one that owns the shock output. That is <code>therapyd</code>, a separate process at the default priority 10, the way device drivers usually run. <code>syncd</code> sends it each shock as a QNX message. So what stops a priority-40 job from delaying a priority-62 deadline through a priority-10 driver?</p>
+<p><strong>Priority inheritance.</strong> By default, a thread that receives a message runs at the <em>sender's</em> priority until it replies. The driver is lifted to 62 for exactly as long as it handles the shock.</p>
+<p>Here the three parts are threads in one program. A driver thread at 10 and a load thread at 40 share CPU 1. A timer thread at 62 on CPU 0 sends a shock request every 200 ms, each with a 60 ms deadline, and prints pass or fail: did the driver act inside the window? The only difference between the two runs is one channel flag (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step5_inherit.c#L77" target="_blank" rel="noopener">step5_inherit.c, line 77</a> and <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step5_inherit.c#L96-L98" target="_blank" rel="noopener">lines 96–98</a>):</p>
+<div class="code src"><div class="code-head"><span>C</span><button class="copy" type="button" aria-label="Copy C code">Copy</button></div><pre><code>chid = ChannelCreate(fixed ? _NTO_CHF_FIXED_PRIORITY : 0u);   /* the whole experiment */
+...
+TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &amp;to, NULL);  /* 60 ms */
+MsgSend(coid, &amp;t0, sizeof t0, &amp;act, sizeof act);               /* driver replies with its act time */</code></pre></div>
+<p><code>_NTO_CHF_FIXED_PRIORITY</code> tells the kernel: don't lift receivers on this channel. <code>TimerTimeout()</code> arms a timeout for the next blocking call, here the send and the wait for the reply. <code>ThreadCtl(_NTO_TCTL_RUNMASK)</code> pins each thread to its CPU (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step5_inherit.c#L34-L43" target="_blank" rel="noopener">lines 34–43</a>).</p>
+<p>The program is already on the target from Step 0. Run it both ways:</p>
+<div class="code cmd"><div class="code-head"><span>shell</span><button class="copy" type="button" aria-label="Copy shell code">Copy</button></div><pre><code>sudo ./step5_inherit pi
+sudo ./step5_inherit fixed</code></pre></div>
+<details class="out">
+<summary>Expected output</summary>
+<div class="code out"><pre><code>$ sudo ./step5_inherit pi
+driver channel: default (priority inheritance)
+shock 0: on time: the driver acted inside the 60 ms window
+shock 1 (load on): on time: the driver acted inside the 60 ms window
+shock 2 (load on): on time: the driver acted inside the 60 ms window
+shock 3 (load on): on time: the driver acted inside the 60 ms window
+shock 4 (load on): on time: the driver acted inside the 60 ms window
+shock 5 (load on): on time: the driver acted inside the 60 ms window
+$ sudo ./step5_inherit fixed
+driver channel: _NTO_CHF_FIXED_PRIORITY (no inheritance)
+shock 0: on time: the driver acted inside the 60 ms window
+shock 1 (load on): no shock (Connection timed out); the timer thread stayed blocked until the load ended
+shock 2: on time: the driver acted inside the 60 ms window
+shock 3: on time: the driver acted inside the 60 ms window
+shock 4: on time: the driver acted inside the 60 ms window
+shock 5: on time: the driver acted inside the 60 ms window</code></pre></div>
+</details>
+<p>What the numbers mean:</p>
+<ul><li><strong>With inheritance, the load makes no difference.</strong> The message lifts the driver to 62 while it handles the request, so it preempts the load and every shock lands inside the window. (A kernel trace of the full system shows a detail: after replying, the driver waits for the next message still at 62. A waiting thread uses no CPU, so it costs nothing. <a href="https://github.com/jemimamanwana/onthebeat/blob/main/results/20261209_qnx_inheritance_trace/README.md" target="_blank" rel="noopener">Trace and details</a>.)</li><li><strong>Without it, the driver stays at 10 and the load owns its CPU.</strong> The request sent under load got no shock. Worse, the priority-62 timer thread stayed stuck until the 2-second load ended, even though it had asked for a 60 ms timeout. Only one request was sent under load, because the timer thread was blocked for the rest of it.</li></ul>
+<aside class="alert trap"><div class="alert-label">Trap</div><p><strong>Trap: <code>_NTO_CHF_FIXED_PRIORITY</code> turns a slow driver into a priority inversion.</strong> A priority inversion is when a high-priority thread waits on a low-priority one, so a medium-priority job (here the load) decides when the high-priority work runs. In the full system, with this flag on the driver's channel, <code>syncd</code> (priority 62) sat blocked in its first <code>MsgSend()</code> for <strong>the whole run</strong>, and not one shock was delivered. On our QNX 8.0 VM, the 60 ms timeout did not release a send to a receiver that could not run. We have not found this documented, so treat it as observed (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener">DECISIONS D14</a>). The lesson: leave inheritance on for anything a high-priority thread calls, or give the server a priority above the load.</p></aside>
+<p><strong>The headline result: 438 vs 0.</strong> The same comparison with the full system for 300 s, using record 201 (atrial fibrillation) and priority-40 load on every CPU: with inheritance on, <strong>438 of 439 beats were shocked on the beat</strong> (the one miss was the detector's, not a timing failure). With it off, <strong>0 shocks</strong>, and the timing thread was blocked until the load stopped (<a href="https://github.com/jemimamanwana/onthebeat/blob/main/results/20261208_qnx_therapy/README.md" target="_blank" rel="noopener">results</a>, measured in a VM). In the live system, <code>echo pi-off &gt; /dev/beat/ctl</code> flips the same switch, and the dashboard has a button for it.</p>
+<aside class="alert check"><div class="alert-label">Checkpoint</div><p><strong>Checkpoint:</strong> in <code>pi</code> mode every shock, loaded or not, prints <code>on time</code>. In <code>fixed</code> mode the first loaded shock prints <code>no shock (Connection timed out)</code> and says the timer thread stayed blocked until the load ended.</p></aside>
+<details class="fix">
+<summary>If you see something else</summary>
+<ul><li><strong><code>setup failed (run with sudo): ...</code></strong>: the program couldn't set a thread's priority or CPU. On the stock image <code>qnxuser</code> is allowed to, but other images may need <code>sudo</code>.</li><li><strong><code>setup failed ...: Invalid argument</code></strong> after you edited the CPU numbers: <code>ThreadCtl(_NTO_TCTL_RUNMASK)</code> on the 8.0 quick-start image accepts one CPU (for example <code>0x2</code>) or all of them (<code>0xf</code>), but not a subset like <code>0x6</code>. We confirmed this on a fresh guest.</li><li><strong>Running on a 1-CPU guest</strong>: the program pins its threads to CPU 0 and CPU 1, so it needs at least 2 CPUs. <code>run_qemu.sh</code> boots 4 by default (<code>CPUS=4</code>).</li><li><strong><code>was released by its timeout</code></strong> instead of <code>stayed blocked until the load ended</code>: the request was sent just as the 2 s load was ending, so the driver got the CPU back before the program could tell the two apart. Run it again.</li></ul>
+</details>
+<aside class="alert try"><div class="alert-label">Try it</div><p><strong>Try it: fix it without inheritance.</strong> Keep the <code>fixed</code> channel, but in <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/step5_inherit.c#L48" target="_blank" rel="noopener">step5_inherit.c, line 48</a> change the driver's priority from 10 to 41, one above the load. Rebuild, copy, run <code>sudo ./step5_inherit fixed</code>. What happens, and why is inheritance still the better fix?</p></aside>
+<details class="ans">
+<summary>What we saw</summary>
+<div class="code out"><pre><code>driver channel: _NTO_CHF_FIXED_PRIORITY (no inheritance)
+shock 0: on time: the driver acted inside the 60 ms window
+shock 1 (load on): on time: the driver acted inside the 60 ms window
+shock 2 (load on): on time: the driver acted inside the 60 ms window
+...</code></pre></div>
+<p>A driver at 41 beats the load at 40, so every shock lands. But now the driver <em>always</em> runs above 40, even when its requests are unimportant, and the fix breaks as soon as someone adds load at 42. With inheritance, the driver runs at the priority of whoever is asking, and only while it works for them.</p>
+</details><label class="done"><input type="checkbox" data-step="step-5"> I finished this step</label></section>
+<section id="sec-recap" data-sec="recap"><h2 id="recap">Recap</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Step</th><th style="text-align:left">QNX feature</th><th style="text-align:left">Where On the Beat uses it</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">Timer pulses (<code>timer_create</code>, <code>SIGEV_PULSE_INIT</code>, <code>MsgReceivePulse</code>)</td><td style="text-align:left"><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/ecg_src.c" target="_blank" rel="noopener"><code>ecg_src.c</code></a> <code>main()</code>: the 360 Hz sample clock; <a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/supervisor.c" target="_blank" rel="noopener"><code>supervisor.c</code></a> <code>main()</code>: the priority-63 watchdog tick</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">Shared memory (<code>shm_open</code>, <code>mmap</code> with <code>PROT_READ</code>)</td><td style="text-align:left"><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/common.c" target="_blank" rel="noopener"><code>common.c</code></a> <code>otb_shm_map()</code>: the sample ring; <a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/ai_analyst.c" target="_blank" rel="noopener"><code>ai_analyst.c</code></a> maps it read-only</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">Resource manager (<code>resmgr_attach</code>, <code>iofunc_*</code>, <code>dispatch_*</code>)</td><td style="text-align:left"><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/vitalsd.c" target="_blank" rel="noopener"><code>vitalsd.c</code></a> <code>main()</code>: <code>/dev/beat/hr</code>, <code>sync</code>, <code>latency</code>, <code>ctl</code> and more</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left"><code>posix_spawn</code> with priorities, <code>waitpid</code>, <code>ClockCycles</code></td><td style="text-align:left"><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/supervisor.c" target="_blank" rel="noopener"><code>supervisor.c</code></a> <code>spawn_child()</code>: six processes, heartbeats, memory caps</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">Priority inheritance on <code>MsgSend</code>, <code>_NTO_CHF_FIXED_PRIORITY</code>, <code>TimerTimeout</code></td><td style="text-align:left"><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/syncd.c" target="_blank" rel="noopener"><code>syncd.c</code></a> <code>th_fire()</code> sends each shock; <a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/therapyd.c" target="_blank" rel="noopener"><code>therapyd.c</code></a> <code>main()</code> serves both channels</td></tr></tbody></table></div>
+<p>The full map of every QNX feature in the project, by file and function, is in <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/QNX_EVIDENCE.md" target="_blank" rel="noopener"><code>docs/QNX_EVIDENCE.md</code></a>.</p></section>
+<section id="sec-glossary" data-sec="glossary"><h2 id="glossary">Glossary</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Term</th><th style="text-align:left">Meaning</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Channel</strong></td><td style="text-align:left">A kernel object a thread receives messages on, made with <code>ChannelCreate()</code>. Other threads <code>ConnectAttach()</code> to it, then send.</td></tr><tr><td style="text-align:left"><strong>Pulse</strong></td><td style="text-align:left">A tiny, non-blocking message: just a small code and a value. Timers, interrupts and other processes can send one. The receiving thread runs at the pulse's priority.</td></tr><tr><td style="text-align:left"><strong>Resource manager</strong></td><td style="text-align:left">An ordinary process that owns a path (like <code>/dev/cl/latest</code>) and answers the <code>open</code>, <code>read</code> and <code>write</code> messages clients send to it. Most QNX drivers are resource managers.</td></tr><tr><td style="text-align:left"><strong>Priority inheritance</strong></td><td style="text-align:left">A server thread that receives a message runs at the sender's priority until it replies. On by default for QNX channels.</td></tr><tr><td style="text-align:left"><strong>Priority inversion</strong></td><td style="text-align:left">A high-priority thread waits for a low-priority one, so a medium-priority job decides when the high-priority work runs.</td></tr><tr><td style="text-align:left"><strong>RUNMASK</strong></td><td style="text-align:left">A bitmask of the CPUs a thread may run on, set with <code>ThreadCtl(_NTO_TCTL_RUNMASK)</code>. Bit 0 is CPU 0. <code>on -R</code> sets it for a whole program.</td></tr><tr><td style="text-align:left"><strong>ClockCycles</strong></td><td style="text-align:left"><code>ClockCycles()</code> reads a free-running cycle counter, the cheapest high-resolution timestamp on QNX. Divide by <code>SYSPAGE_ENTRY(qtime)-&gt;cycles_per_sec</code> to get seconds.</td></tr><tr><td style="text-align:left"><strong>FIFO / RR</strong></td><td style="text-align:left">Scheduling policies. FIFO: a thread runs until it blocks or a higher priority wants the CPU. RR (round-robin): the same, but equal-priority threads take turns.</td></tr></tbody></table></div></section>
+<section id="sec-where-to-go-next" data-sec="where-to-go-next"><h2 id="where-to-go-next">Where to go next</h2>
+<p>In this project:</p>
+<ul><li><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/syncd.c" target="_blank" rel="noopener"><code>targets/qnx/syncd.c</code></a>: the shock timer. Step 1's deadline plus a heartbeat detector, plus a safety check that skips a shock rather than fire it late.</li><li><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/therapyd.c" target="_blank" rel="noopener"><code>targets/qnx/therapyd.c</code></a>: step 5's driver, with both channels side by side.</li><li><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/supervisor.c" target="_blank" rel="noopener"><code>targets/qnx/supervisor.c</code></a>: step 4 with heartbeats and the priority-63 tick.</li><li><a href="https://github.com/jemimamanwana/onthebeat/blob/main/targets/qnx/vitalsd.c" target="_blank" rel="noopener"><code>targets/qnx/vitalsd.c</code></a>: step 3 with seven files.</li><li>The <a href="https://github.com/jemimamanwana/onthebeat/blob/main/README.md" target="_blank" rel="noopener">main README</a> runs the whole system (<code>bash image/demo.sh</code>): load, AI crash and hang, and the network stack killed mid-run. The <a href="https://www.youtube.com/watch?v=um5H-KSN-co" target="_blank" rel="noopener">demo video</a> shows it in under 3 minutes.</li></ul>
+<p>In the QNX 8.0 documentation (links checked 9 Dec 2026):</p>
+<ul><li><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.getting_started/topic/about.html" target="_blank" rel="noopener">Getting Started with the QNX OS</a>: the best long read on message passing, pulses and timers.</li><li><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/about.html" target="_blank" rel="noopener">Writing a Resource Manager</a>: everything step 3 skipped.</li><li><a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/ipc.html" target="_blank" rel="noopener">System Architecture: Interprocess Communication</a> and <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.sys_arch/topic/ipc_Priority_inheritance_messages.html" target="_blank" rel="noopener">Priority inheritance and messages</a>.</li><li>Library reference for the calls used here: <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html" target="_blank" rel="noopener"><code>ChannelCreate()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreceivepulse.html" target="_blank" rel="noopener"><code>MsgReceivePulse()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html" target="_blank" rel="noopener"><code>timer_create()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockperiod.html" target="_blank" rel="noopener"><code>ClockPeriod()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/shm_open.html" target="_blank" rel="noopener"><code>shm_open()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html" target="_blank" rel="noopener"><code>resmgr_attach()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/posix_spawn.html" target="_blank" rel="noopener"><code>posix_spawn()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockcycles.html" target="_blank" rel="noopener"><code>ClockCycles()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html" target="_blank" rel="noopener"><code>TimerTimeout()</code></a>, <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html" target="_blank" rel="noopener"><code>ThreadCtl()</code></a>.</li><li>Utilities: <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/o/on.html" target="_blank" rel="noopener"><code>on</code></a>, and <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html" target="_blank" rel="noopener"><code>mkqnximage</code></a> to build your own QEMU image.</li><li>The headers are the final word on every call: <code>grep -r ClockPeriod $QNX_TARGET/usr/include</code>.</li></ul></section>
+<section id="sec-about-this-page" data-sec="about-this-page"><h2 id="about-this-page">About this page</h2>
+<p>The web version (<a href="#top">index.html</a>) is generated from this README by <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/build_html.py" target="_blank" rel="noopener"><code>build_html.py</code></a>, so the two never drift: after editing the README, run <code>python3 docs/codelab/build_html.py</code>. To publish it with GitHub Pages: in the repository's <strong>Settings → Pages</strong>, set <strong>Source</strong> to <em>Deploy from a branch</em>, branch <code>main</code>, folder <code>/ (root)</code>. The page then appears at <code>https://jemimamanwana.github.io/onthebeat/docs/codelab/</code>. The capture script that produced every output block is <a href="https://github.com/jemimamanwana/onthebeat/blob/main/image/target/codelab_capture.sh" target="_blank" rel="noopener"><code>image/target/codelab_capture.sh</code></a>.</p>
+<p>Apache-2.0, like the rest of the project.</p></section>
+<footer>Generated from <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/codelab/README.md">README.md</a>. Apache-2.0.</footer>
+</main>
+</div>
+<script>
+(function(){
+  var KEY = 'otb-codelab-done', TKEY = 'otb-codelab-theme';
+  var root = document.documentElement;
+  function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  // theme
+  var t = store(TKEY); if (t) root.setAttribute('data-theme', t);
+  document.getElementById('theme').addEventListener('click', function(){
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark'
+             : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark'; root.setAttribute('data-theme', next); store(TKEY, next);
+  });
+  // mobile nav
+  document.getElementById('navtoggle').addEventListener('click', function(){
+    var open = document.body.classList.toggle('nav-open'); this.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('nav.side a').forEach(function(a){
+    a.addEventListener('click', function(){ document.body.classList.remove('nav-open'); });
+  });
+  // progress
+  var done = {}; try { done = JSON.parse(store(KEY) || '{}') || {}; } catch (e) {}
+  var boxes = document.querySelectorAll('input[data-step]');
+  function paint(){
+    var n = 0;
+    boxes.forEach(function(b){
+      var s = b.getAttribute('data-step'); b.checked = !!done[s]; if (done[s]) n++;
+      var a = document.querySelector('nav.side a[data-sec="' + s + '"]'); if (a) a.classList.toggle('is-done', !!done[s]);
+    });
+    document.querySelector('.bar span').style.width = (100 * n / boxes.length) + '%';
+    document.querySelector('.ptext').textContent = n + ' of ' + boxes.length + ' steps';
+    document.querySelector('.bar').setAttribute('aria-valuenow', n);
+  }
+  boxes.forEach(function(b){ b.addEventListener('change', function(){
+    done[b.getAttribute('data-step')] = b.checked; store(KEY, JSON.stringify(done)); paint();
+  }); });
+  paint();
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.closest('.code').querySelector('code').innerText;
+      function ok(){ btn.textContent = 'Copied'; btn.classList.add('ok');
+        setTimeout(function(){ btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1400); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok); }
+      else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+             ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} ta.remove(); }
+    });
+  });
+  // highlight the section in view
+  var links = {}; document.querySelectorAll('nav.side a').forEach(function(a){ links[a.getAttribute('data-sec')] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) {
+        Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
+        var a = links[e.target.getAttribute('data-sec')]; if (a) a.classList.add('active');
+      } });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('section[data-sec]').forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

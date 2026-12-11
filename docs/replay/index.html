@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the Beat: replay of a recorded QNX 8.0 session</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<div class="rp-banner" role="note">
+  <strong>Replay of a recorded QNX 8.0 session (QEMU/KVM, <span id="rp-date">9 Dec 2026</span>). Not live.</strong>
+  Every number below is what the system sent during one run of <code>image/demo.sh --auto</code>, played back at real speed.
+  Measured in a virtual machine, not on hardware. <a href="https://github.com/jemimamanwana/onthebeat">The project</a>
+  <br>Turn on sound: with inheritance off you'll hear the heartbeat continue while the shocks go silent. Scene 4 is the one to listen to.
+</div>
+<div class="rp-bar" role="region" aria-label="Replay controls">
+  <button type="button" id="rp-play" disabled>Play</button>
+  <div class="rp-track">
+    <div class="rp-marks" id="rp-marks"></div>
+    <input type="range" id="rp-pos" min="0" max="1" value="0" step="100" disabled aria-label="Position in the recording">
+  </div>
+  <span class="rp-time" id="rp-time" aria-live="off">0:00 / 0:00</span>
+  <p class="rp-scene" id="rp-scene" aria-live="polite">Loading the recording…</p>
+</div>
+<header class="top">
+  <div class="brand">
+    <h1>On the Beat</h1>
+    <p class="where" id="where">Connecting to the engine…</p>
+  </div>
+  <div class="sound" role="group" aria-label="Sound">
+    <span class="snd-cue" id="snd-cue" aria-hidden="true" title="Pulses with each heartbeat, flashes blue with each shock"></span>
+    <button type="button" id="snd-toggle" aria-pressed="false">Sound: off</button>
+    <label class="snd-vol">Volume <input type="range" id="snd-vol" min="0" max="100" step="5" value="60"></label>
+  </div>
+  <p class="sr-only" id="snd-live" aria-live="polite"></p>
+  <div class="mode" role="group" aria-label="Mode">
+    <button type="button" id="mode-sync" aria-pressed="true">Sync</button>
+    <button type="button" id="mode-watch" aria-pressed="false">Watch</button>
+  </div>
+</header>
+
+<div class="alarm" id="alarm" role="alert" hidden></div>
+
+<main>
+  <section class="strip" aria-label="Rhythm strip">
+    <canvas id="strip" role="img" aria-label="Live ECG rhythm strip with shock and skip marks"></canvas>
+    <ul class="key" aria-label="Strip key">
+      <li><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1 1h10L6 9z" class="k-shock"/></svg>Shock, timed to the R wave</li>
+      <li><svg viewBox="0 0 12 10" aria-hidden="true"><path d="M1 1h10L6 9z" class="k-skip"/><path d="M2 9 10 1" class="k-skip"/></svg>Skipped: too late to land in the window</li>
+      <li><span class="k-gate">no shock</span>Blocked: the signal is saturated or the lead is off</li>
+      <li class="watch-only"><span class="k-ai">V</span>AI advisory class (never gates a shock)</li>
+    </ul>
+  </section>
+
+  <section class="evidence sync-only" aria-label="Shock timing">
+    <div class="figures">
+      <p class="hr"><span id="hr">--</span><small>bpm</small></p>
+      <dl>
+        <div><dt>Shocked on the beat</dt><dd id="shockable">--</dd></div>
+        <div><dt>Beats so far</dt><dd id="beats">--</dd></div>
+        <div><dt>Skipped by the interlock</dt><dd id="skips">--</dd></div>
+        <div><dt>Shocks later than the window</dt><dd id="escapes">--</dd></div>
+        <div><dt>Blocked by the signal check</dt><dd id="gated">--</dd></div>
+      </dl>
+    </div>
+    <figure class="chart">
+      <figcaption>Time from the true R wave to each shock, since this page opened</figcaption>
+      <svg id="hist" viewBox="0 0 640 216" role="img" aria-label="Histogram of shock times relative to the R wave"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <details>
+        <summary>Show as a table</summary>
+        <table id="hist-table"><thead><tr><th scope="col">Shock time after R</th><th scope="col">Shocks</th></tr></thead><tbody></tbody></table>
+      </details>
+    </figure>
+    <div class="timing">
+      <h2>Timing on this machine</h2>
+      <dl>
+        <div><dt>Median time to shock</dt><dd id="t-shock">--</dd></div>
+        <div><dt>Slowest shock</dt><dd id="t-shock-max">--</dd></div>
+      </dl>
+      <p class="note" id="vm-note"></p>
+    </div>
+  </section>
+
+  <section class="evidence watch-only" aria-label="Alarms and advisories" hidden>
+    <div class="figures">
+      <p class="hr"><span id="hr-w">--</span><small>bpm</small></p>
+      <dl>
+        <div><dt>Active alarms</dt><dd id="alarms-now">None</dd></div>
+        <div><dt>AI advisories</dt><dd id="adv-count">--</dd></div>
+      </dl>
+    </div>
+    <div class="log">
+      <h2>Alarm log</h2>
+      <ol id="alarm-log"><li class="empty">No alarms yet. Try “Simulate asystole”: the alarm fires 4.0 s after the last beat.</li></ol>
+    </div>
+    <div class="timing">
+      <h2>What the AI says</h2>
+      <table id="adv-table"><thead><tr><th scope="col">Class</th><th scope="col">Beats</th></tr></thead><tbody></tbody></table>
+      <p class="note">Advisory only. On QNX the classifier is a separate low-priority process that can crash without touching the alarms.</p>
+    </div>
+  </section>
+
+  <section class="evidence therapy sync-only" aria-label="The shock driver and priority inheritance">
+    <div class="th-head">
+      <h2>Who fires the shock</h2>
+      <p class="note">syncd (priority 62) decides; <b>therapyd</b>, a separate process at the default priority 10,
+        owns the shock output. syncd sends it each shock as a QNX message. With priority inheritance on,
+        therapyd runs at 62 while it handles the message. Turn it off and it stays at 10, below the CPU load.</p>
+      <button type="button" id="pi" aria-pressed="true">Priority inheritance: on</button>
+      <p class="note" id="pi-note" hidden>The inheritance switch needs the QNX build.</p>
+    </div>
+    <figure class="chart">
+      <figcaption>Shock requests per channel, live</figcaption>
+      <div id="th-bars"><p class="empty">No shocks yet.</p></div>
+      <p class="th-key"><span class="k k-ok"></span>therapyd acted in time
+        <span class="k k-to"></span>no reply by the deadline: no shock on that beat
+        <span class="k k-late"></span>acted after syncd gave up</p>
+      <details>
+        <summary>Show as a table</summary>
+        <table id="th-table"><thead><tr><th scope="col">Channel</th><th scope="col">Requests</th><th scope="col">In time</th>
+          <th scope="col">No reply</th><th scope="col">Acted late</th><th scope="col">Stale, refused</th></tr></thead><tbody></tbody></table>
+      </details>
+    </figure>
+    <figure class="chart" id="th-bench-fig" hidden>
+      <figcaption>Measured runs: record 201, 300 s, priority-40 load on every CPU
+        <span class="sub" id="th-bench-sub"></span></figcaption>
+      <table id="th-bench"><thead><tr><th scope="col">Run</th><th scope="col">On the beat</th><th scope="col">Late</th>
+        <th scope="col">Danger window</th><th scope="col">No shock</th><th scope="col">Time to shock, p50 / max</th></tr></thead><tbody></tbody></table>
+      <p class="note" id="th-bench-env"></p>
+    </figure>
+  </section>
+
+  <section class="health" aria-label="Process health">
+    <h2>Processes</h2>
+    <table id="health-table">
+      <thead><tr><th scope="col">Process</th><th scope="col">State</th><th scope="col">PID</th>
+        <th scope="col">Restarts</th><th scope="col">Killed by watchdog</th><th scope="col">Last exit</th>
+        <th scope="col">Every restart within 100 ms</th></tr></thead>
+      <tbody><tr><td colspan="7" class="empty">Waiting for the supervisor…</td></tr></tbody>
+    </table>
+    <p class="note" id="health-note">Restart: from the supervisor noticing a death to the new process running (the AI: to its first heartbeat), against a 100 ms limit, the AI's heartbeat period. Pass/fail only, per the organisers' guidance on the QNX licence.</p>
+  </section>
+
+  <section class="controls" aria-label="Fault injection">
+    <h2>Try to break it</h2>
+    <div class="row">
+      <button type="button" id="hog" aria-pressed="false">Load the CPUs</button>
+      <button type="button" data-cmd="/chaos/asystole">Simulate asystole</button>
+      <button type="button" data-cmd="/chaos/leadoff">Simulate lead-off</button>
+      <button type="button" data-cmd="/chaos/normal">Restore the signal</button>
+    </div>
+    <div class="row">
+      <button type="button" data-cmd="/chaos/ai-crash" class="ai">Crash the AI</button>
+      <button type="button" data-cmd="/chaos/ai-hang" class="ai">Hang the AI</button>
+      <button type="button" data-cmd="/chaos/ai-leak" class="ai">Leak memory in the AI</button>
+      <p class="note" id="ai-note" hidden>AI faults need the QNX build, where the AI runs as its own process.</p>
+    </div>
+    <p class="status" id="cmd-status" aria-live="polite"></p>
+  </section>
+</main>
+
+<section class="rp-scenes-box" aria-label="Scenes in this recording">
+  <h2>Scenes in this recording</h2>
+  <ol id="rp-scenes"></ol>
+  <p class="note">The stream drops in scene 6: the network stack it travels over was killed. The shock timer kept running; the supervisor's restart count and the beats shocked during the outage are in the health table when the stream returns. Replay data: <a href="session.jsonl">session.jsonl</a> (format in <a href="https://github.com/jemimamanwana/onthebeat/blob/main/docs/replay/README.md">docs/replay</a>).</p>
+</section>
+
+<footer>
+  <p>Not a medical device. No shock is ever delivered: each shock is a timestamped event.
+  ECG from the MIT-BIH Arrhythmia Database (PhysioNet, ODC-By 1.0).</p>
+</footer>
+<script src="replay.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

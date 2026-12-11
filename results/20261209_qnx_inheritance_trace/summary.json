@@ -1,0 +1,92 @@
+{
+ "on": {
+  "therapyd_pid": "3055642",
+  "syncd_pid": "905244",
+  "therapyd_cpu": 1,
+  "fires": [
+   {
+    "sender": "syncd",
+    "sender_prio": 62,
+    "sender_cpu": 0,
+    "tid": "1",
+    "ready_prio": 62,
+    "ran": true,
+    "run_prio": 62,
+    "run_cpu": 1,
+    "preempted": "hog (priority 40)",
+    "prio_while_waiting": 62,
+    "reply_to_sender": true,
+    "cpu_sequence": [
+     "hog (40)",
+     "therapyd (62)",
+     "syncd (62)",
+     "hog (40)"
+    ]
+   },
+   {
+    "sender": "syncd",
+    "sender_prio": 62,
+    "sender_cpu": 0,
+    "tid": "1",
+    "ready_prio": 62,
+    "ran": true,
+    "run_prio": 62,
+    "run_cpu": 1,
+    "preempted": "hog (priority 40)",
+    "prio_while_waiting": 62,
+    "reply_to_sender": true,
+    "cpu_sequence": [
+     "hog (40)",
+     "therapyd (62)",
+     "syncd (62)",
+     "hog (40)"
+    ]
+   }
+  ]
+ },
+ "off": {
+  "therapyd_pid": "3055642",
+  "syncd_pid": "905244",
+  "therapyd_cpu": 1,
+  "fires": [
+   {
+    "sender": "syncd",
+    "sender_prio": 62,
+    "sender_cpu": 0,
+    "tid": "1",
+    "ready_prio": 62,
+    "ran": true,
+    "run_prio": 62,
+    "run_cpu": 1,
+    "preempted": "hog (priority 40)",
+    "prio_while_waiting": 62,
+    "reply_to_sender": true,
+    "cpu_sequence": [
+     "hog (40)",
+     "therapyd (62)",
+     "syncd (62)",
+     "hog (40)"
+    ]
+   },
+   {
+    "sender": "syncd",
+    "sender_prio": 62,
+    "sender_cpu": 0,
+    "tid": "2",
+    "ready_prio": 10,
+    "ran": false,
+    "run_prio": null,
+    "run_cpu": null,
+    "preempted": null,
+    "prio_while_waiting": null,
+    "reply_to_sender": false,
+    "cpu_sequence": [
+     "hog (40)"
+    ],
+    "cpu_holders": [
+     "hog (40)"
+    ]
+   }
+  ]
+ }
+}

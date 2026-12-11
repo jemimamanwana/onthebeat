@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ecg binary
+*.ann binary
+*.exc binary
+*.bin binary
+*.png binary
