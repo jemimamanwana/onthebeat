@@ -2,10 +2,64 @@
 
 # On the Beat
 
-A heart shock has milliseconds to land on the beat. On the Beat shows QNX keeping it
-on time even when a low-priority driver, an AI and the network stack fail around it.
+A heart shock has milliseconds to land on the beat. On the Beat shows QNX 8.0 keeping it
+on time while a low-priority driver, an AI and the network stack fail around it.
 
-**Judges: start with [SUBMISSION.md](SUBMISSION.md)** (each claim, its evidence and how to verify it).
+**Judges: start with [SUBMISSION.md](SUBMISSION.md)** · [Video](https://www.youtube.com/watch?v=um5H-KSN-co) (under 3 min) ·
+[Replay in your browser](https://jemimamanwana.github.io/onthebeat/docs/replay/) · [Codelab](https://jemimamanwana.github.io/onthebeat/docs/codelab/)
+
+> [!IMPORTANT]
+> **About the numbers.** Following the organisers' [guidance on the QNX licence](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0)
+> (section 4.6(i)), we publish counts, pass/fail and timing of our own software only: no
+> timing of QNX components and no comparison with other OSes. Measured on QNX 8.0 in a
+> QEMU/KVM guest on one laptop, not on hardware.
+
+## Fault scoreboard
+
+Each fault was injected while the shock timer ran on record 201 (atrial fibrillation).
+Late means after the 60 ms window or inside the T wave's danger window.
+
+| Fault injected | What happened | Late shocks | Evidence |
+|---|---|---:|---|
+| Priority-40 load on every CPU, 300 s | 438 of 439 beats on the beat (1 the detector missed) | **0** | [results](results/20261208_qnx_therapy/README.md) |
+| Same load, priority inheritance **off** | 0 of 439 shocked: the driver never ran, so no shock rather than a late one | **0** | [results](results/20261208_qnx_therapy/README.md) |
+| Same, inheritance off + deadline check | 0 of 439 shocked; nothing reached the driver to refuse | **0** | [results](results/20261208_qnx_therapy_check/README.md) |
+| AI crashed (SIGSEGV), 3 CPUs loaded | restarted within 100 ms: pass; 19 of 20 on the beat (1 detector miss) | **0** | `image/demo.sh` scene 2 |
+| AI hung, 3 CPUs loaded | caught by the 300 ms heartbeat watchdog, restarted: pass; 19 of 19 | **0** | scene 3, [INC-003](docs/incidents/INC-003-watchdog-pulse-priority.md) |
+| AI leaking memory | stopped by its 64 MiB address-space cap, restarted: pass | **0** | [SAFETY_CASE H4](docs/SAFETY_CASE.md) |
+| `kill -9` the shock driver | restarted within 100 ms: pass; 17 of 17 on the beat | **0** | scene 5 |
+| Network stack (`io-sock`) killed | restored 7 of 7 times; every beat during each outage on the beat | **0** | scene 6, [H7](docs/SAFETY_CASE.md) |
+| Electrode off (signal on the rail) | 0 shocks allowed on the bad signal; 4 beats locked out after | **0** | [INC-001](docs/incidents/INC-001-lead-off-false-shocks.md) |
+| No heartbeat for 4 s | ASYSTOLE alarm raised: pass | n/a | [SAFETY_CASE H6](docs/SAFETY_CASE.md) |
+
+<sub>Scenes 2–6: one `image/demo.sh --auto` run, 11 Dec 2026; every run prints its own table.</sub>
+
+## Proof, not promises
+
+- **Formal proofs.** 6 CBMC proofs on the shock-decision code, e.g. an accepted shock is
+  never later than the R estimate plus the window ([VERIFICATION](docs/VERIFICATION.md)).
+  CBMC found a real bug our tests missed ([INC-006](docs/incidents/INC-006-vulnerable-window-collapse.md)).
+- **Tests.** 95 host checks (`make test`); the detector is scored on held-out MIT-BIH
+  records (DS2: 99.73% sensitivity, 99.61% +P).
+- **The kernel's own trace.** With inheritance on, the driver runs at 62; off, it sits
+  ready at 10 and never runs ([trace](#priority-inheritance-saves-the-deadline)).
+- **Raw data.** Every run's JSON and per-beat CSV is in [results/](results/).
+- **Our mistakes, written up.** 6 [incident reports](docs/incidents/README.md) with
+  root cause and fix.
+
+## Reproduce in 3 commands
+
+```sh
+make test                      # 95 host checks: any Linux/WSL host with gcc
+make verify                    # 6 CBMC proofs (CBMC=/path/to/cbmc if it is not on PATH)
+bash image/demo.sh --deploy    # the full demo on QNX 8.0 in QEMU, then open http://127.0.0.1:8080/
+```
+
+The third needs QNX SDP 8.0 at `~/qnx800`, the SDP 8.0 QEMU quick-start image,
+`qemu-system-x86` and KVM ([details](#on-qnx-80-qemu)). No SDP? The
+[replay](https://jemimamanwana.github.io/onthebeat/docs/replay/) shows a recorded run in your browser.
+
+## What it is
 
 **A QNX 8.0 heart monitor that times a simulated cardioversion shock to every heartbeat.
 The shock is fired by a low-priority driver process, and QNX priority inheritance keeps it
@@ -15,9 +69,6 @@ It is a reference architecture for medical device makers: it shows how to put an
 AI and a low-priority driver next to a shock path on QNX without either one being able to
 make a shock late. Every claim comes with the measurement, the code and the failure mode
 it guards against.
-
-The shock-decision logic is formally verified with CBMC: see [docs/VERIFICATION.md](docs/VERIFICATION.md).
-CBMC found a real discrepancy our tests missed: see [INC-006](docs/incidents/INC-006-vulnerable-window-collapse.md).
 
 **What makes it different.** A steady control loop only has to be on time. A synchronized
 shock has to hit a moving target: the R wave of a real patient's irregular heartbeat
@@ -52,34 +103,6 @@ loaded by real-time hogs. Each ▼ is a shock; the histogram is the time from th
 wave to each shock.</sub>
 
 Turn on sound: with inheritance off you'll hear the heartbeat continue while the shocks go silent. (The **Sound** switch on the dashboard and the [replay](https://jemimamanwana.github.io/onthebeat/docs/replay/); off by default.)
-
-| **438 of 439 vs 0** shocks on the beat | **0%** of beats skipped | **7 of 7** network-stack kills survived | **0** late shocks while the AI crashed and hung |
-|---|---|---|---|
-| priority inheritance on vs off | real-time load on every CPU | every beat on the beat during each outage | hung AI caught by the watchdog, under load |
-
-<sub>Measured on QNX 8.0 in a QEMU/KVM guest on one laptop, not on hardware.</sub>
-
-<details>
-<summary>What each number means</summary>
-
-- **438 of 439 vs 0:** with priority inheritance on vs off. A priority-10 driver fires
-  every shock while every CPU runs priority-40 load. Off, the priority-62 timer sat in one
-  request until the load stopped ([how](#priority-inheritance-saves-the-deadline)).
-- **0% skipped:** with every CPU loaded by real-time threads, on QNX out of the box: no
-  beat was held back by the interlock, and no shock escaped the window
-  ([what we measured](#what-we-measured)).
-- **7 of 7:** `io-sock`, the network stack, killed mid-run 7 times (listed under
-  *Fault isolation* below). The supervisor restored it every time, and every beat during
-  each outage was shocked on the beat.
-- **0 late:** with 3 CPUs loaded, the AI was crashed and then hung. The supervisor restarted
-  it after the crash, its watchdog (300 ms without a heartbeat) caught the hang and restarted
-  it, and every beat in both scenes was shocked on the beat. Pass on every `image/demo.sh` run.
-
-</details>
-
-> **About the numbers.** Following the organisers' guidance on the QNX licence (section
-> 4.6(i)), we publish counts, pass/fail and timing of our own software only: no timing of
-> QNX components and no comparison with other OSes.
 
 **[Watch the replay in your browser](https://jemimamanwana.github.io/onthebeat/docs/replay/)**
 (a recorded QNX 8.0 session, no install) · **[Run the demo](#on-qnx-80-qemu)** (one command) · [What we measured](#what-we-measured) ·

@@ -1,5 +1,10 @@
 # On the Beat: submission guide
 
+> [!IMPORTANT]
+> **About the numbers.** Following the organisers' [guidance on the QNX licence](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0)
+> (section 4.6(i)), we publish counts, pass/fail and timing of our own software only: no
+> timing of QNX components and no comparison with other OSes.
+
 **On the Beat** is a QNX 8.0 heart monitor that times a simulated cardioversion shock to
 every heartbeat of a real recorded patient (MIT-BIH, atrial fibrillation), never into the
 T-wave's danger window. The shock is fired by a low-priority driver process, and QNX
@@ -14,10 +19,6 @@ QNX Global Hackathon 2026 · Category: Robotics & Medical · Apache-2.0 ·
 
 > **Not a medical device.** No shock is ever delivered: the "shock line" is a timestamped
 > event. Every result in this repo was measured on QNX 8.0 in a virtual machine, not on hardware.
-
-> **About the numbers.** Following the organisers' guidance on the QNX licence (section
-> 4.6(i)), we publish counts, pass/fail and timing of our own software only: no timing of
-> QNX components and no comparison with other OSes.
 
 ## Technological Implementation
 
