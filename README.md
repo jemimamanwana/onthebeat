@@ -16,8 +16,8 @@ on time while a low-priority driver, an AI and the network stack fail around it.
 
 ## Fault scoreboard
 
-Each fault was injected while the shock timer ran on record 201 (atrial fibrillation).
-Late means after the 60 ms window or inside the T wave's danger window.
+Each fault was injected while the shock timer ran on QNX 8.0, on record 201 (atrial
+fibrillation) unless noted. Late means after the 60 ms window or inside the T wave's danger window.
 
 | Fault injected | What happened | Late shocks | Evidence |
 |---|---|---:|---|
@@ -26,11 +26,11 @@ Late means after the 60 ms window or inside the T wave's danger window.
 | Same, inheritance off + deadline check | 0 of 439 shocked; nothing reached the driver to refuse | **0** | [results](results/20261208_qnx_therapy_check/README.md) |
 | AI crashed (SIGSEGV), 3 CPUs loaded | restarted within 100 ms: pass; 19 of 20 on the beat (1 detector miss) | **0** | `image/demo.sh` scene 2 |
 | AI hung, 3 CPUs loaded | caught by the 300 ms heartbeat watchdog, restarted: pass; 19 of 19 | **0** | scene 3, [INC-003](docs/incidents/INC-003-watchdog-pulse-priority.md) |
-| AI leaking memory | stopped by its 64 MiB address-space cap, restarted: pass | **0** | [SAFETY_CASE H4](docs/SAFETY_CASE.md) |
+| AI leaking memory (record 100) | stopped by its 64 MiB address-space cap, restarted: pass | **0** | `p5_check.sh`, [H4](docs/SAFETY_CASE.md) |
 | `kill -9` the shock driver | restarted within 100 ms: pass; 17 of 17 on the beat | **0** | scene 5 |
 | Network stack (`io-sock`) killed | restored 7 of 7 times; every beat during each outage on the beat | **0** | scene 6, [H7](docs/SAFETY_CASE.md) |
-| Electrode off (signal on the rail) | 0 shocks allowed on the bad signal; 4 beats locked out after | **0** | [INC-001](docs/incidents/INC-001-lead-off-false-shocks.md) |
-| No heartbeat for 4 s | ASYSTOLE alarm raised: pass | n/a | [SAFETY_CASE H6](docs/SAFETY_CASE.md) |
+| Electrode off (signal on the rail; host test) | 0 shocks allowed on the bad signal; 4 beats locked out after | **0** | `make test`, [INC-001](docs/incidents/INC-001-lead-off-false-shocks.md) |
+| No heartbeat for 4 s (record 100) | ASYSTOLE alarm raised: pass | n/a | `p5_check.sh`, [H6](docs/SAFETY_CASE.md) |
 
 <sub>Scenes 2–6: one `image/demo.sh --auto` run, 11 Dec 2026; every run prints its own table.</sub>
 
