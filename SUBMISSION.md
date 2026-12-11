@@ -1,9 +1,17 @@
 # On the Beat: submission guide
 
-> [!IMPORTANT]
-> **About the numbers.** Following the organisers' [guidance on the QNX licence](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0)
-> (section 4.6(i)), we publish counts, pass/fail and timing of our own software only: no
-> timing of QNX components and no comparison with other OSes.
+**✅ QNX licence compliant**
+
+> **Licence compliance.** This project runs on QNX 8.0 under the QNX
+> Non-Commercial licence and complies with it. Section 4.6(i) of that
+> licence does not allow publishing performance or benchmark results of QNX
+> itself without approval, so we asked the organisers in writing and
+> followed their answer: this repo publishes only counts, pass/fail and
+> timings of our own software. It contains no timing of QNX components and
+> no comparison with other operating systems. No licence keys or QNX SDP
+> files are included. Every test behind our results is in the repo, so you
+> can re-run it on your own QNX target.
+> Organisers' guidance: https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0
 
 **On the Beat** is a QNX 8.0 heart monitor that times a simulated cardioversion shock to
 every heartbeat of a real recorded patient (MIT-BIH, atrial fibrillation), never into the

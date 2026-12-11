@@ -4,10 +4,22 @@
 
 [Web version](https://jemimamanwana.github.io/onthebeat/docs/codelab/) · [Main project](../../README.md) · [Demo video](https://www.youtube.com/watch?v=um5H-KSN-co)
 
+**✅ QNX licence compliant**
+
+> **Licence compliance.** This project runs on QNX 8.0 under the QNX
+> Non-Commercial licence and complies with it. Section 4.6(i) of that
+> licence does not allow publishing performance or benchmark results of QNX
+> itself without approval, so we asked the organisers in writing and
+> followed their answer: this repo publishes only counts, pass/fail and
+> timings of our own software. It contains no timing of QNX components and
+> no comparison with other operating systems. No licence keys or QNX SDP
+> files are included. Every test behind our results is in the repo, so you
+> can re-run it on your own QNX target.
+> Organisers' guidance: [https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0)
+
 > [!NOTE]
 > **Verified 9 Dec 2026.** Every command below was re-run from a fresh clone on a fresh guest, and every output block was captured there. Steps 1, 2, 4 and 5 were changed on 11 Dec 2026 to print counts and pass/fail instead of timings, and their output blocks were captured again on the same kind of guest.
 > Environment: QNX SDP 8.0 (`qcc` with gcc 12.2.0) on Ubuntu in WSL2 (Windows Subsystem for Linux), target = the QNX 8.0 quick-start image in QEMU with KVM, 4 virtual CPUs, 2 GB RAM: a virtual machine (VM), not hardware. Your counts may differ a little; the *shape* of each result is the lesson, not the exact number.
-> Following the organisers' [guidance on the QNX licence](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0) (section 4.6(i)), the programs report counts and pass/fail, not measurements of QNX's own timing, and nothing here compares QNX with another OS.
 
 Not a medical device. This is a tutorial about deadlines.
 

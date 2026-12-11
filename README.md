@@ -8,16 +8,24 @@ on time while a low-priority driver, an AI and the network stack fail around it.
 **Judges: start with [SUBMISSION.md](SUBMISSION.md)** · [Video](https://www.youtube.com/watch?v=um5H-KSN-co) (under 3 min) ·
 [Replay in your browser](https://jemimamanwana.github.io/onthebeat/docs/replay/) · [Codelab](https://jemimamanwana.github.io/onthebeat/docs/codelab/)
 
-> [!IMPORTANT]
-> **About the numbers.** Following the organisers' [guidance on the QNX licence](https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0)
-> (section 4.6(i)), we publish counts, pass/fail and timing of our own software only: no
-> timing of QNX components and no comparison with other OSes. Measured on QNX 8.0 in a
-> QEMU/KVM guest on one laptop, not on hardware.
+**✅ QNX licence compliant**
+
+> **Licence compliance.** This project runs on QNX 8.0 under the QNX
+> Non-Commercial licence and complies with it. Section 4.6(i) of that
+> licence does not allow publishing performance or benchmark results of QNX
+> itself without approval, so we asked the organisers in writing and
+> followed their answer: this repo publishes only counts, pass/fail and
+> timings of our own software. It contains no timing of QNX components and
+> no comparison with other operating systems. No licence keys or QNX SDP
+> files are included. Every test behind our results is in the repo, so you
+> can re-run it on your own QNX target.
+> Organisers' guidance: https://qnx.devpost.com/forum_topics/45882-can-hackathon-entries-publish-latency-measurements-made-on-qnx-8-0
 
 ## Fault scoreboard
 
-Each fault was injected while the shock timer ran on QNX 8.0, on record 201 (atrial
-fibrillation) unless noted. Late means after the 60 ms window or inside the T wave's danger window.
+Each fault was injected while the shock timer ran on QNX 8.0 in a QEMU/KVM guest (a virtual
+machine, not hardware), on record 201 (atrial fibrillation) unless noted. Late means after
+the 60 ms window or inside the T wave's danger window.
 
 | Fault injected | What happened | Late shocks | Evidence |
 |---|---|---:|---|
