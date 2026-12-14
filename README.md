@@ -257,7 +257,7 @@ not let those messages set its priority. Either drive it with a pulse at its own
 priority, or create its channel with `_NTO_CHF_FIXED_PRIORITY`. Load tests without the
 fault never showed this bug, and fault tests without load never did either. Only both
 together exposed it. Details in [DECISIONS D12](docs/DECISIONS.md); also covered in the
-[codelab, step 4](docs/codelab/README.md#step-4--keep-it-alive-and-time-the-restart-10-min).
+[codelab, step 4](docs/codelab/README.md#step-4--keep-it-alive-and-check-the-restart-10-min).
 
 ## Status
 
